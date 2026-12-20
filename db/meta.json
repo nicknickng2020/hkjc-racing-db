@@ -1,0 +1,10 @@
+{
+  "min_date": "2016-01-01",
+  "max_date": "2026-12-20",
+  "total_rows": 112906,
+  "started_rows": 110986,
+  "days": 961,
+  "races": 9091,
+  "dividends": 100268,
+  "source_commit": "9876e02"
+}

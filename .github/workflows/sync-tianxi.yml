@@ -1,0 +1,106 @@
+name: Auto-Sync HKJC Database
+
+on:
+  schedule:
+    # HK 00:30 daily (UTC 16:30) — ~1h after tianxi-racing's 23:30 HKT scrape
+    - cron: '30 16 * * *'
+    # HK 10:30 daily (UTC 02:30) — ~1h after tianxi-racing's 09:30 HKT backup scrape
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Force rebuild and push even if row counts are unchanged'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: sync-hkjc-db
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout hkjc-racing-db
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Sparse-clone tianxi-racing CSV archive
+        id: clone_src
+        run: |
+          rm -rf /tmp/tianxi-src
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/sleepingarhat/tianxi-racing.git /tmp/tianxi-src
+          git -C /tmp/tianxi-src sparse-checkout set --no-cone \
+            '/data/[0-9][0-9][0-9][0-9]/results_*.csv' \
+            '/data/[0-9][0-9][0-9][0-9]/dividends_*.csv' \
+            '/data/[0-9][0-9][0-9][0-9]/commentary_*.csv'
+          SRC_SHA="$(git -C /tmp/tianxi-src rev-parse --short HEAD)"
+          echo "source_commit=${SRC_SHA}" >> "$GITHUB_OUTPUT"
+          echo "Cloned tianxi-racing @ ${SRC_SHA}"
+
+      - name: Rebuild SQLite, web chunks, and CSV if updated
+        id: sync
+        env:
+          FORCE_FLAG: ${{ github.event.inputs.force == 'true' && '--force' || '' }}
+        run: |
+          python scripts/sync_all.py \
+            --tianxi-dir /tmp/tianxi-src \
+            --artifacts-dir /tmp/release-assets \
+            --source-commit "${{ steps.clone_src.outputs.source_commit }}" \
+            ${FORCE_FLAG}
+
+      - name: Update single-commit main branch (keep repo ~60 MB)
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan latest_main
+          git add -A
+          git commit -m "Auto-sync HKJC data through ${{ steps.sync.outputs.max_date }} (${{ steps.sync.outputs.races }} races, ${{ steps.sync.outputs.total_rows }} rows)"
+          git push --force origin latest_main:main
+
+      - name: Trigger GitHub Pages rebuild
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+
+      - name: Update rolling latest GitHub Release
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="latest-data"
+          NOTES="自動同步自 sleepingarhat/tianxi-racing（@${{ steps.clone_src.outputs.source_commit }}）。資料範圍：2016-01-01 至 ${{ steps.sync.outputs.max_date }}（${{ steps.sync.outputs.races }} 場 / ${{ steps.sync.outputs.total_rows }} 筆 / ${{ steps.sync.outputs.dividends }} 行派彩）。"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              /tmp/release-assets/hkjc.sqlite \
+              /tmp/release-assets/hkjc.sqlite.gz \
+              /tmp/release-assets/hkjc_recent_3seasons_2023_2026.csv \
+              --clobber
+            gh release edit "$TAG" \
+              --title "HKJC 歷史賽馬數據庫（最新至 ${{ steps.sync.outputs.max_date }}）" \
+              --notes "$NOTES" \
+              --latest
+          else
+            gh release create "$TAG" \
+              /tmp/release-assets/hkjc.sqlite \
+              /tmp/release-assets/hkjc.sqlite.gz \
+              /tmp/release-assets/hkjc_recent_3seasons_2023_2026.csv \
+              --title "HKJC 歷史賽馬數據庫（最新至 ${{ steps.sync.outputs.max_date }}）" \
+              --notes "$NOTES" \
+              --latest
+          fi
