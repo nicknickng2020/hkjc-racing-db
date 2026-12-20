@@ -1,0 +1,9 @@
+{
+  "serverMode": "chunked",
+  "requestChunkSize": 4096,
+  "databaseLengthBytes": 62889984,
+  "serverChunkSize": 10485760,
+  "urlPrefix": "hkjc.sqlite3.",
+  "suffixLength": 3,
+  "cacheBust": "20261220"
+}
