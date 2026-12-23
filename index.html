@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>HKJC 歷史賽馬數據庫（2016–2026）</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel2: #0b1220;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent2: #10b981;
+      --danger: #f43f5e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5;
+    }
+    header {
+      padding: 16px 20px; background: var(--panel); border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    header .meta { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    header .hdr-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tabs {
+      display: flex; gap: 6px; padding: 10px 16px 0; border-bottom: 1px solid var(--border);
+      background: var(--panel2); overflow-x: auto; -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn {
+      background: transparent; color: var(--muted); border: 1px solid transparent; border-bottom: none;
+      padding: 10px 14px; border-radius: 8px 8px 0 0; cursor: pointer; font-weight: 600; font-size: 14px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .tab-btn.active { background: var(--bg); color: var(--text); border-color: var(--border); margin-bottom: -1px; }
+    main { max-width: 1400px; margin: 0 auto; padding: 16px 16px 64px; }
+    .panel {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; margin-bottom: 14px;
+    }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip {
+      background: rgba(14,165,233,0.14); color: #7dd3fc; border: 1px solid rgba(14,165,233,0.4);
+      padding: 6px 11px; border-radius: 999px; cursor: pointer; font-size: 12px; font-weight: 600;
+    }
+    .chip:hover, .chip:active { background: rgba(14,165,233,0.28); }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px;
+    }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+    input, select {
+      background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 10px; font-size: 13px; width: 100%;
+    }
+    input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent2); }
+    .checks { display: flex; flex-wrap: wrap; gap: 12px 16px; margin-top: 12px; align-items: center; }
+    .checks label { flex-direction: row; align-items: center; gap: 6px; color: var(--text); cursor: pointer; font-size: 13px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+    button.primary {
+      background: var(--accent2); color: #052e16; border: none; padding: 9px 18px;
+      border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px;
+    }
+    button.primary:disabled { opacity: 0.6; cursor: wait; }
+    button.secondary, a.btn-link {
+      background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 13px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    }
+    button.secondary:hover, a.btn-link:hover { border-color: var(--accent); }
+    .status-line { color: var(--muted); font-size: 12px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .kpi .k { color: var(--muted); font-size: 12px; }
+    .kpi .v { font-size: 22px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .pos { color: #34d399; }
+    .neg { color: #fb7185; }
+    .warn { color: #fbbf24; }
+    .table-wrap {
+      overflow-x: auto; max-height: 580px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      border-radius: 8px; border: 1px solid var(--border);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { position: sticky; top: 0; background: #0f172a; color: var(--muted); z-index: 2; font-weight: 600; }
+    tr:hover td { background: rgba(255,255,255,0.03); }
+    td.wrap { white-space: normal; min-width: 220px; max-width: 360px; color: #cbd5e1; }
+    .num { text-align: right; }
+    .badge { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+    .b-win { background: rgba(16,185,129,0.2); color: #34d399; }
+    .b-plc { background: rgba(14,165,233,0.2); color: #7dd3fc; }
+    .b-b1 { background: rgba(245,158,11,0.22); color: #fbbf24; }
+    .hidden { display: none; }
+    .race-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+    .race-card h3 { margin: 0 0 10px; font-size: 15px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+    .divs { margin-top: 10px; font-size: 12px; color: var(--muted); line-height: 1.8; }
+    .divs span { display: inline-block; background: var(--panel2); border: 1px solid var(--border); padding: 2px 8px; border-radius: 6px; margin: 2px 6px 2px 0; color: var(--text); }
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .dl-list a { color: #7dd3fc; }
+    footer {
+      max-width: 1400px; margin: 0 auto; padding: 0 16px 32px;
+      color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between;
+    }
+    @media (max-width: 640px) {
+      header { padding: 12px 14px; }
+      header h1 { font-size: 16px; }
+      main { padding: 12px 10px 48px; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .kpi .v { font-size: 19px; }
+      input, select { font-size: 16px; padding: 7px 8px; }
+      .chip { font-size: 11.5px; padding: 5px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>HKJC 歷史賽馬數據庫（2016–2026）</h1>
+      <div class="meta" id="header-meta">正在初始化數據庫…</div>
+    </div>
+    <div class="hdr-actions">
+      <a class="btn-link" href="https://github.com/nicknickng2020/hkjc-racing-db/releases/latest/download/hkjc_recent_3seasons_2023_2026.csv">📥 近3季 CSV</a>
+      <a class="btn-link" href="https://github.com/nicknickng2020/hkjc-racing-db/releases/latest">📦 完整 DB 下載</a>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="filter">🔍 條件回測篩選器</button>
+    <button class="tab-btn" data-tab="raceday">📅 賽日賽果＋派彩</button>
+    <button class="tab-btn" data-tab="info">ℹ️ 數據庫與下載</button>
+  </nav>
+
+  <main>
+    <section id="tab-filter">
+      <div class="panel">
+        <div class="presets">
+          <button class="chip" data-preset="trainer_repeat">練馬師打疊 WIN 榜 (近3季)</button>
+          <button class="chip" data-preset="purton_switch">換潘頓 (上仗非潘頓)</button>
+        </div>
+
+        <div class="grid">
+          <label>開始日期 <input type="date" id="f-date-from" value="2023-09-01" /></label>
+          <label>結束日期 <input type="date" id="f-date-to" /></label>
+          <label>場地
+            <select id="f-venue">
+              <option value="">全部場地</option>
+              <option value="跑馬地">跑馬地</option>
+              <option value="沙田草地">沙田草地</option>
+              <option value="沙田泥地">沙田泥地 (AWT)</option>
+              <option value="沙田">沙田 (草+泥)</option>
+            </select>
+          </label>
+          <label>跑道欄
+            <select id="f-course"><option value="">全部</option></select>
+          </label>
+          <label>途程
+            <select id="f-distance"><option value="">全部</option></select>
+          </label>
+          <label>檔位由 <input type="number" id="f-draw-min" min="1" max="14" placeholder="1" /></label>
+          <label>檔位至 <input type="number" id="f-draw-max" min="1" max="14" placeholder="14" /></label>
+          <label>班次關鍵字 <input type="text" id="f-class" placeholder="例：第四班" /></label>
+          <label>上仗騎師
+            <select id="f-prev-jockey"><option value="">全部</option></select>
+          </label>
+          <label>今仗騎師
+            <select id="f-jockey"><option value="">全部</option></select>
+          </label>
+          <label>練馬師
+            <select id="f-trainer"><option value="">全部</option></select>
+          </label>
+          <label>馬名 / 編號 <input type="text" id="f-horse" placeholder="例：天福 或 錶" /></label>
+          <label>配備關鍵字 <input type="text" id="f-gear" placeholder="例：B1 / CP" /></label>
+          <label>最低賠率 <input type="number" step="0.1" id="f-odds-min" placeholder="例：5" /></label>
+          <label>最高賠率 <input type="number" step="0.1" id="f-odds-max" placeholder="例：20" /></label>
+        </div>
+
+        <div class="checks">
+          <label><input type="checkbox" id="c-fav" /> 今場大熱</label>
+          <span class="badge b-plc hidden" id="active-preset-pill" style="cursor:pointer;padding:4px 10px;font-size:12px;" title="撳一下清除快捷模式"></span>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="btn-run" type="button">查詢 / 回測</button>
+          <button class="secondary" id="btn-reset" type="button">重設篩選</button>
+          <button class="secondary" id="btn-export-csv" type="button">📥 匯出結果 CSV</button>
+          <span class="status-line" id="query-status">初始化中…</span>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><div class="k">符合樣本數 (n)</div><div class="v" id="k-n">—</div></div>
+        <div class="kpi"><div class="k">勝出 / 勝率 (W%)</div><div class="v" id="k-w">—</div></div>
+        <div class="kpi"><div class="k">上名 / 上名率 (官方規則)</div><div class="v" id="k-p">—</div></div>
+        <div class="kpi"><div class="k">均注 $10 獨贏 ROI</div><div class="v" id="k-roi">—</div></div>
+        <div class="kpi"><div class="k">位置 ROI (2026-06-27起真實)</div><div class="v" id="k-proi">—</div></div>
+      </div>
+
+      <div class="panel hidden" id="groups-panel">
+        <h3 style="margin:0 0 10px;font-size:15px;">分組統計排行（按均注獨贏 ROI 排序）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>分組</th><th class="num">樣本 (n)</th><th class="num">勝出</th>
+                <th class="num">勝率</th><th class="num">上名率</th><th class="num">均注 $10 獨贏 ROI</th>
+                <th class="num">位置 ROI (26-06-27起)</th>
+              </tr>
+            </thead>
+            <tbody id="groups-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin:0 0 10px;font-size:15px;">明細記錄（顯示最新 200 筆；需要齊全部可按「匯出結果 CSV」）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>日期</th><th>場地</th><th>欄</th><th>途程</th><th>名次</th><th>檔</th>
+                <th>馬號/馬名</th><th>上仗騎師</th><th>今仗騎師</th><th>練馬師</th><th class="num">賠率</th>
+                <th class="num">負磅/體重</th><th>配備</th><th>前仗</th><th class="wrap">沿途評述</th>
+              </tr>
+            </thead>
+            <tbody id="rows-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-raceday" class="hidden">
+      <div class="panel" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <label style="flex-direction:row;align-items:center;gap:8px;white-space:nowrap;">選擇賽馬日：
+          <select id="rd-date" style="width:auto;min-width:140px;"></select>
+        </label>
+        <button class="primary" id="btn-load-rd" type="button">讀取賽果＋派彩</button>
+        <button class="secondary" id="btn-export-rd" type="button">📥 匯出當日 CSV</button>
+      </div>
+      <div id="rd-container"></div>
+    </section>
+
+    <section id="tab-info" class="hidden">
+      <div class="info-grid">
+        <div class="panel dl-list">
+          <h3 style="margin-top:0;">直接下載完整資料庫（其他電腦 / Excel 用）</h3>
+          <ul style="margin:8px 0;padding-left:18px;color:#cbd5e1;">
+            <li><a href="https://github.com/nicknickng2020/hkjc-racing-db/releases/latest/download/hkjc_recent_3seasons_2023_2026.csv">hkjc_recent_3seasons_2023_2026.csv</a>（約 9.8 MB，Excel 直開 UTF-8 BOM）</li>
+            <li><a href="https://github.com/nicknickng2020/hkjc-racing-db/releases/latest/download/hkjc.sqlite.gz">hkjc.sqlite.gz</a>（約 15.3 MB，壓縮版 11 年全庫）</li>
+            <li><a href="https://github.com/nicknickng2020/hkjc-racing-db/releases/latest/download/hkjc.sqlite">hkjc.sqlite</a>（約 62 MB，原始 43 欄完整 SQLite）</li>
+            <li><a href="https://github.com/nicknickng2020/hkjc-racing-db">GitHub Repo 主頁</a></li>
+          </ul>
+          <p style="color:var(--muted);font-size:12px;">網頁版首次會載入約 12 MB 壓縮檔並自動快取喺瀏覽器（<code>sql.js</code> 本地記憶體查詢，免伺服器、每下查詢只需幾十毫秒，下次開啟 0 MB 流量）。</p>
+        </div>
+        <div class="panel">
+          <h3 style="margin-top:0;">資料結構與注意事項</h3>
+          <ul style="margin:8px 0;padding-left:18px;color:#cbd5e1;">
+            <li><code>runners</code>：112,906 筆出賽紀錄（2016–2026），含前仗名次／大熱／騎師／練馬師與歷史首次戴眼罩（<code>is_first_b</code>）。</li>
+            <li><code>commentaries</code>：已拆表儲存沿途評述，令手機條件回測毋須下載大段文字，速度大幅提升。</li>
+            <li><code>dividends</code>：100,268 行各彩池派彩紀錄（獨贏、位置、連贏、位置Q、二重彩、三重彩、單T、四連環、四重彩等）。</li>
+            <li>原始開源數據來源：<a href="https://github.com/sleepingarhat/tianxi-racing" style="color:#7dd3fc;">sleepingarhat/tianxi-racing</a>（公開香港賽馬歷史賽果，不含任何個人投注資料）。</li>
+          </ul>
+          <p style="color:var(--warn);font-size:12px;">* 原始檔 2026-06-24 及之前嘅「位置」派彩只保留咗冠軍一行，故「上名率」一律以官方規則（<code>field_size ≥ 8</code> 前三／<code>4–7</code> 前二）計算；<strong>2026-06-27 起</strong>已具備 100% 完整真實位置派彩，並單獨計算「位置 ROI」。獨贏 <code>W ROI</code> 則為全庫完整真實派彩。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span id="traffic-stats">網絡讀取：—</span>
+    <span>免伺服器純靜態查詢 · Hosted on GitHub Pages</span>
+  </footer>
+
+  <script src="./vendor/sql-wasm.js"></script>
+  <script>
+    const el = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const roiCls = (v) => v > 0 ? 'pos' : (v < -20 ? 'neg' : 'warn');
+    const PLACE_DIV_FROM = '2026-06-27';
+    const PLACE_EXPR = `CASE WHEN (field_size >= 8 AND place_num BETWEEN 1 AND 3) OR (field_size BETWEEN 4 AND 7 AND place_num BETWEEN 1 AND 2) THEN 1 ELSE 0 END`;
+    const GROUP_COL_MAP = {
+      trainer: "trainer",
+      jockey: "jockey",
+      jockey_switch: "COALESCE(prev_jockey, '初出') || ' → ' || jockey",
+      venue: "venue",
+      course_code: "venue || ' ' || course_code",
+      distance_m: "CAST(distance_m AS TEXT) || 'm'",
+      draw: "CASE WHEN draw BETWEEN 1 AND 4 THEN '1-4 檔' WHEN draw BETWEEN 5 AND 8 THEN '5-8 檔' WHEN draw BETWEEN 9 AND 12 THEN '9-12 檔' WHEN draw >= 13 THEN '13-14 檔' ELSE '未知' END",
+      draw_exact: "CAST(draw AS TEXT) || ' 檔'",
+      year: "substr(date, 1, 4)",
+      going: "going",
+    };
+
+    let sqlDb = null;
+    let querySeq = 0;
+    let activePresetMode = '';
+    let activeGroupBy = '';
+    let activeMinN = 15;
+
+    function updatePresetPill() {
+      const pill = el('active-preset-pill');
+      if (activePresetMode === 'trainer_repeat') {
+        pill.textContent = '模式：上仗贏馬 (打疊 WIN) ✕';
+        pill.classList.remove('hidden');
+      } else if (activePresetMode === 'purton_switch') {
+        pill.textContent = '模式：換騎師 ✕';
+        pill.classList.remove('hidden');
+      } else {
+        pill.textContent = '';
+        pill.classList.add('hidden');
+      }
+    }
+
+    function setStatus(msg, isError = false) {
+      const node = el('query-status');
+      node.textContent = msg;
+      node.style.color = isError ? 'var(--danger)' : 'var(--muted)';
+    }
+
+    function queryAll(sql, params = []) {
+      const stmt = sqlDb.prepare(sql);
+      try {
+        if (params && params.length) stmt.bind(params);
+        const out = [];
+        while (stmt.step()) out.push(stmt.getAsObject());
+        return out;
+      } finally {
+        stmt.free();
+      }
+    }
+
+    async function maybeGunzip(u8) {
+      if (u8.length >= 2 && u8[0] === 0x1f && u8[1] === 0x8b) {
+        if (typeof DecompressionStream === 'undefined') {
+          throw new Error('瀏覽器太舊，唔支援內建 DecompressionStream（請用較新版 Chrome / Safari / Edge）');
+        }
+        const ds = new DecompressionStream('gzip');
+        const stream = new Blob([u8]).stream().pipeThrough(ds);
+        return new Uint8Array(await new Response(stream).arrayBuffer());
+      }
+      return u8;
+    }
+
+    async function loadWebDatabase(meta) {
+      const file = meta.web_gz_file || 'hkjc_web.sqlite.gz';
+      const hash = meta.web_gz_hash || 'v1';
+      const expectedBytes = Number(meta.web_gz_bytes) || 0;
+      const cacheKey = new URL(`./db/${file}?v=${encodeURIComponent(hash)}`, window.location.href).toString();
+      const cacheName = 'hkjc-racing-db-cache-v1';
+
+      if ('caches' in window) {
+        try {
+          const cache = await caches.open(cacheName);
+          const hit = await cache.match(cacheKey);
+          if (hit) {
+            setStatus('從本機快取秒開數據庫中…');
+            const raw = new Uint8Array(await hit.arrayBuffer());
+            const unzipped = await maybeGunzip(raw);
+            el('traffic-stats').textContent = `數據庫來源：本機快取（0 MB 流量 · ${hash}）`;
+            return unzipped;
+          }
+        } catch (_) {}
+      }
+
+      const res = await fetch(cacheKey, { cache: 'force-cache' });
+      if (!res.ok) throw new Error(`下載數據庫失敗 (HTTP ${res.status})`);
+      const total = Number(res.headers.get('Content-Length')) || expectedBytes;
+      let gzBytes;
+      if (res.body && res.body.getReader) {
+        const reader = res.body.getReader();
+        const chunks = [];
+        let got = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          got += value.byteLength;
+          const gotMb = (got / 1048576).toFixed(1);
+          const totMb = total ? (total / 1048576).toFixed(1) : '?';
+          setStatus(`首次載入 11 年數據庫：${gotMb} / ${totMb} MB（載入完會自動快取）…`);
+        }
+        gzBytes = new Uint8Array(got);
+        let off = 0;
+        for (const c of chunks) { gzBytes.set(c, off); off += c.byteLength; }
+      } else {
+        gzBytes = new Uint8Array(await res.arrayBuffer());
+      }
+
+      setStatus('正在解壓 SQLite 數據庫…');
+      const unzipped = await maybeGunzip(gzBytes);
+
+      if ('caches' in window) {
+        try {
+          const cache = await caches.open(cacheName);
+          const keys = await cache.keys();
+          for (const k of keys) { if (k.url !== cacheKey) await cache.delete(k); }
+          await cache.put(cacheKey, new Response(gzBytes, {
+            headers: { 'Content-Type': 'application/octet-stream' }
+          }));
+        } catch (_) {}
+      }
+      el('traffic-stats').textContent = `已下載並快取：${(gzBytes.byteLength / 1048576).toFixed(1)} MB（下次開啟免流量 · ${hash}）`;
+      return unzipped;
+    }
+
+    function buildWhere() {
+      const clauses = ["started = 1", "win_div IS NOT NULL"];
+      const args = [];
+      const val = (id) => el(id).value.trim();
+
+      if (val('f-date-from')) { clauses.push("date >= ?"); args.push(val('f-date-from')); }
+      if (val('f-date-to')) { clauses.push("date <= ?"); args.push(val('f-date-to')); }
+
+      const venue = val('f-venue');
+      if (venue === '跑馬地') clauses.push("venue = '跑馬地'");
+      else if (venue === '沙田草地') clauses.push("venue = '沙田' AND course_code != 'AWT'");
+      else if (venue === '沙田泥地') clauses.push("venue = '沙田' AND course_code = 'AWT'");
+      else if (venue === '沙田') clauses.push("venue = '沙田'");
+
+      if (val('f-course')) { clauses.push("course_code = ?"); args.push(val('f-course')); }
+      if (/^\d+$/.test(val('f-distance'))) { clauses.push("distance_m = ?"); args.push(Number(val('f-distance'))); }
+      if (/^\d+$/.test(val('f-draw-min'))) { clauses.push("draw >= ?"); args.push(Number(val('f-draw-min'))); }
+      if (/^\d+$/.test(val('f-draw-max'))) { clauses.push("draw <= ?"); args.push(Number(val('f-draw-max'))); }
+      if (val('f-class')) { clauses.push("race_class LIKE ?"); args.push(`%${val('f-class')}%`); }
+      if (val('f-prev-jockey')) { clauses.push("prev_jockey = ?"); args.push(val('f-prev-jockey')); }
+      if (val('f-jockey')) { clauses.push("jockey = ?"); args.push(val('f-jockey')); }
+      if (val('f-trainer')) { clauses.push("trainer = ?"); args.push(val('f-trainer')); }
+      if (val('f-horse')) {
+        const kw = `%${val('f-horse')}%`;
+        clauses.push("(clean_name LIKE ? OR horse_code LIKE ?)");
+        args.push(kw, kw);
+      }
+      if (val('f-gear')) { clauses.push("gear LIKE ?"); args.push(`%${val('f-gear')}%`); }
+      if (val('f-odds-min') && !Number.isNaN(Number(val('f-odds-min')))) {
+        clauses.push("win_odds >= ?"); args.push(Number(val('f-odds-min')));
+      }
+      if (val('f-odds-max') && !Number.isNaN(Number(val('f-odds-max')))) {
+        clauses.push("win_odds <= ?"); args.push(Number(val('f-odds-max')));
+      }
+
+      if (el('c-fav').checked) clauses.push("is_fav = 1");
+      if (activePresetMode === 'trainer_repeat') clauses.push("prev_place_num = 1 AND prev_trainer = trainer");
+      if (activePresetMode === 'purton_switch') clauses.push("prev_jockey IS NOT NULL AND prev_jockey != jockey");
+
+      return { whereSql: clauses.join(" AND "), args };
+    }
+
+    function resetFilters() {
+      ['f-date-from','f-date-to','f-venue','f-course','f-distance','f-draw-min','f-draw-max',
+       'f-class','f-prev-jockey','f-jockey','f-trainer','f-horse','f-gear','f-odds-min','f-odds-max']
+        .forEach((id) => { el(id).value = ''; });
+      el('c-fav').checked = false;
+      activePresetMode = '';
+      activeGroupBy = '';
+      activeMinN = 15;
+      updatePresetPill();
+    }
+
+    async function runQuery() {
+      if (!sqlDb) { setStatus('數據庫仍在初始化，請稍候…', true); return; }
+      const mySeq = ++querySeq;
+      const btn = el('btn-run');
+      btn.disabled = true;
+      const t0 = performance.now();
+
+      try {
+        const { whereSql, args } = buildWhere();
+
+        const sumRows = queryAll(
+          `SELECT COUNT(*) AS n,
+                  COALESCE(SUM(CASE WHEN place_num = 1 THEN 1 ELSE 0 END), 0) AS wins,
+                  COALESCE(SUM(${PLACE_EXPR}), 0) AS places,
+                  COALESCE(SUM(COALESCE(win_div, 0)), 0) AS w_ret,
+                  COALESCE(SUM(CASE WHEN date >= '${PLACE_DIV_FROM}' THEN 1 ELSE 0 END), 0) AS p_n,
+                  COALESCE(SUM(CASE WHEN date >= '${PLACE_DIV_FROM}' THEN COALESCE(place_div, 0) ELSE 0 END), 0) AS p_ret
+           FROM runners WHERE ${whereSql}`,
+          args
+        );
+        if (mySeq !== querySeq) return;
+        const sr = sumRows[0] || { n: 0, wins: 0, places: 0, w_ret: 0, p_n: 0, p_ret: 0 };
+        const n = Number(sr.n) || 0;
+        const wins = Number(sr.wins) || 0;
+        const places = Number(sr.places) || 0;
+        const wRet = Number(sr.w_ret) || 0;
+        const pN = Number(sr.p_n) || 0;
+        const pRet = Number(sr.p_ret) || 0;
+        const wPct = n ? (wins / n * 100).toFixed(1) : '0.0';
+        const pPct = n ? (places / n * 100).toFixed(1) : '0.0';
+        const wRoi = n ? Number(((wRet - n * 10) / (n * 10) * 100).toFixed(1)) : 0;
+        const pRoi = pN ? Number(((pRet - pN * 10) / (pN * 10) * 100).toFixed(1)) : null;
+
+        let groups = [];
+        const gbKey = activeGroupBy;
+        if (GROUP_COL_MAP[gbKey]) {
+          const minN = Math.max(1, activeMinN || 15);
+          const gExpr = GROUP_COL_MAP[gbKey];
+          const grows = queryAll(
+            `SELECT ${gExpr} AS grp,
+                    COUNT(*) AS n,
+                    COALESCE(SUM(CASE WHEN place_num = 1 THEN 1 ELSE 0 END), 0) AS wins,
+                    COALESCE(SUM(${PLACE_EXPR}), 0) AS places,
+                    COALESCE(SUM(COALESCE(win_div, 0)), 0) AS w_ret,
+                    COALESCE(SUM(CASE WHEN date >= '${PLACE_DIV_FROM}' THEN 1 ELSE 0 END), 0) AS p_n,
+                    COALESCE(SUM(CASE WHEN date >= '${PLACE_DIV_FROM}' THEN COALESCE(place_div, 0) ELSE 0 END), 0) AS p_ret
+             FROM runners WHERE ${whereSql}
+             GROUP BY grp HAVING n >= ?
+             ORDER BY (COALESCE(SUM(COALESCE(win_div, 0)), 0) - COUNT(*) * 10.0) / (COUNT(*) * 10.0) DESC
+             LIMIT 80`,
+            [...args, minN]
+          );
+          if (mySeq !== querySeq) return;
+          groups = grows.map((r) => {
+            const gn = Number(r.n) || 0;
+            const gpn = Number(r.p_n) || 0;
+            return {
+              group: r.grp || '(空)',
+              n: gn,
+              wins: Number(r.wins) || 0,
+              w_pct: gn ? (Number(r.wins) / gn * 100).toFixed(1) : '0.0',
+              p_pct: gn ? (Number(r.places) / gn * 100).toFixed(1) : '0.0',
+              w_roi: gn ? Number(((Number(r.w_ret) - gn * 10) / (gn * 10) * 100).toFixed(1)) : 0,
+              p_n: gpn,
+              p_roi: gpn ? Number(((Number(r.p_ret) - gpn * 10) / (gpn * 10) * 100).toFixed(1)) : null,
+            };
+          });
+        }
+
+        const rows = queryAll(
+          `SELECT r.date, r.venue, r.race_no, r.course_code, r.distance_m,
+                  r.place_raw, r.place_num, r.draw, r.horse_no, r.horse_code, r.clean_name,
+                  r.jockey, r.prev_jockey, r.trainer, r.win_odds, r.is_fav, r.actual_wt_lbs, r.declared_wt_lbs,
+                  r.gear, r.is_first_b, r.prev_venue, r.prev_place_num, r.prev_is_fav,
+                  c.commentary
+           FROM (
+             SELECT * FROM runners WHERE ${whereSql}
+             ORDER BY date DESC, venue ASC, race_no ASC, COALESCE(place_num, 99) ASC
+             LIMIT 200
+           ) r
+           LEFT JOIN commentaries c ON c.id = r.id
+           ORDER BY r.date DESC, r.venue ASC, r.race_no ASC, COALESCE(r.place_num, 99) ASC`,
+          args
+        );
+        if (mySeq !== querySeq) return;
+
+        el('k-n').textContent = n.toLocaleString();
+        el('k-w').innerHTML = `${wins.toLocaleString()} <span style="font-size:13px;color:var(--muted);">(${wPct}%)</span>`;
+        el('k-p').innerHTML = `${places.toLocaleString()} <span style="font-size:13px;color:var(--muted);">(${pPct}%)</span>`;
+        el('k-roi').innerHTML = `<span class="${roiCls(wRoi)}">${wRoi > 0 ? '+' : ''}${wRoi.toFixed(1)}%</span>`;
+        el('k-proi').innerHTML = pRoi !== null
+          ? `<span class="${roiCls(pRoi)}">${pRoi > 0 ? '+' : ''}${pRoi.toFixed(1)}%</span> <span style="font-size:12px;color:var(--muted);">(n=${pN.toLocaleString()})</span>`
+          : `<span style="font-size:14px;color:var(--muted);">— (無 26-06-27+ 樣本)</span>`;
+
+        const gp = el('groups-panel');
+        if (groups.length > 0) {
+          gp.classList.remove('hidden');
+          el('groups-body').innerHTML = groups.map((g) => `
+            <tr>
+              <td><strong>${esc(g.group)}</strong></td>
+              <td class="num">${g.n.toLocaleString()}</td>
+              <td class="num">${g.wins}</td>
+              <td class="num">${g.w_pct}%</td>
+              <td class="num">${g.p_pct}%</td>
+              <td class="num ${roiCls(g.w_roi)}"><strong>${g.w_roi > 0 ? '+' : ''}${g.w_roi.toFixed(1)}%</strong></td>
+              <td class="num">${g.p_roi !== null ? `<span class="${roiCls(g.p_roi)}"><strong>${g.p_roi > 0 ? '+' : ''}${g.p_roi.toFixed(1)}%</strong></span> <span style="color:var(--muted);font-size:11px;">(n=${g.p_n})</span>` : '<span style="color:var(--muted);">—</span>'}</td>
+            </tr>`).join('');
+        } else {
+          gp.classList.add('hidden');
+          el('groups-body').innerHTML = '';
+        }
+
+        el('rows-body').innerHTML = rows.map((r) => {
+          const plcBadge = r.place_num === 1 ? 'b-win' : (r.place_num && r.place_num <= 3 ? 'b-plc' : '');
+          const b1Badge = r.is_first_b ? ' <span class="badge b-b1">B1</span>' : '';
+          const prevTxt = r.prev_place_num ? `${r.prev_venue === '跑馬地' ? '谷' : '田'} 第${r.prev_place_num}${r.prev_is_fav ? '(熱)' : ''}` : '初出';
+          const jSwitched = r.prev_jockey && r.prev_jockey !== r.jockey;
+          return `
+            <tr>
+              <td>${esc(r.date)}</td>
+              <td>${esc(r.venue)} R${r.race_no}</td>
+              <td>${esc(r.course_code)}</td>
+              <td>${r.distance_m ?? ''}m</td>
+              <td><span class="badge ${plcBadge}">${esc(r.place_raw)}</span></td>
+              <td>${r.draw ?? '-'}</td>
+              <td><strong>${esc(r.horse_no)} ${esc(r.clean_name)}</strong> <span style="color:var(--muted);font-size:11px;">(${esc(r.horse_code)})</span></td>
+              <td>${esc(r.prev_jockey || '—')}</td>
+              <td>${jSwitched ? `<strong class="warn">${esc(r.jockey)}</strong>` : esc(r.jockey)}</td>
+              <td>${esc(r.trainer)}</td>
+              <td class="num">${r.win_odds ?? '-'}${r.is_fav ? '★' : ''}</td>
+              <td class="num">${r.actual_wt_lbs ?? '-'} / ${r.declared_wt_lbs ?? '-'}</td>
+              <td>${esc(r.gear || '-')}${b1Badge}</td>
+              <td>${esc(prevTxt)}</td>
+              <td class="wrap">${esc(r.commentary || '')}</td>
+            </tr>`;
+        }).join('');
+
+        const ms = Math.round(performance.now() - t0);
+        setStatus(`已完成（共 ${n.toLocaleString()} 筆，顯示最新 ${rows.length} 筆 · ${ms}ms）`);
+      } catch (err) {
+        if (mySeq !== querySeq) return;
+        const msg = err && err.message ? err.message : String(err);
+        setStatus(`查詢失敗：${msg}`, true);
+      } finally {
+        if (mySeq === querySeq) btn.disabled = false;
+      }
+    }
+
+    async function loadRaceDay() {
+      if (!sqlDb) return;
+      const d = el('rd-date').value;
+      if (!d) return;
+      try {
+        const runners = queryAll(
+          `SELECT r.venue, r.race_no, r.course_code, r.distance_m, r.race_class, r.going,
+                  r.place_raw, r.place_num, r.horse_no, r.horse_code, r.clean_name,
+                  r.jockey, r.trainer, r.actual_wt_lbs, r.draw, r.finish_time,
+                  r.win_odds, r.is_fav, r.gear, r.is_first_b, c.commentary
+           FROM runners r
+           LEFT JOIN commentaries c ON c.id = r.id
+           WHERE r.date = ?
+           ORDER BY r.venue, r.race_no, COALESCE(r.place_num, 99), CAST(r.horse_no AS INTEGER)`,
+          [d]
+        );
+        const divs = queryAll(
+          `SELECT venue, race_no, pool, combination, dividend_hkd
+           FROM dividends WHERE date = ? ORDER BY venue, race_no, pool`,
+          [d]
+        );
+        const map = new Map();
+        for (const r of runners) {
+          const k = `${r.venue}|${r.race_no}`;
+          if (!map.has(k)) {
+            map.set(k, {
+              venue: r.venue, race_no: r.race_no, course_code: r.course_code,
+              distance_m: r.distance_m, race_class: r.race_class, going: r.going,
+              runners: [], dividends: [],
+            });
+          }
+          map.get(k).runners.push(r);
+        }
+        for (const dv of divs) {
+          const k = `${dv.venue}|${dv.race_no}`;
+          if (map.has(k)) map.get(k).dividends.push(dv);
+        }
+        const races = [...map.values()].sort((a, b) => a.venue.localeCompare(b.venue) || a.race_no - b.race_no);
+        el('rd-container').innerHTML = races.map((rc) => {
+          const rowsHtml = rc.runners.map((r) => `
+            <tr>
+              <td><span class="badge ${r.place_num===1?'b-win':(r.place_num&&r.place_num<=3?'b-plc':'')}">${esc(r.place_raw)}</span></td>
+              <td>${esc(r.horse_no)}</td>
+              <td><strong>${esc(r.clean_name)}</strong> (${esc(r.horse_code)})</td>
+              <td>${r.draw ?? '-'}</td>
+              <td>${esc(r.jockey)}</td>
+              <td>${esc(r.trainer)}</td>
+              <td class="num">${r.actual_wt_lbs ?? '-'}</td>
+              <td class="num">${r.win_odds ?? '-'}${r.is_fav ? '★' : ''}</td>
+              <td>${esc(r.finish_time || '-')}</td>
+              <td>${esc(r.gear || '-')}${r.is_first_b ? ' <span class="badge b-b1">B1</span>' : ''}</td>
+              <td class="wrap">${esc(r.commentary || '')}</td>
+            </tr>`).join('');
+          const divHtml = rc.dividends.map((dv) => `<span><strong>${esc(dv.pool)}</strong> ${esc(dv.combination)}：$<strong>${dv.dividend_hkd}</strong></span>`).join('');
+          return `
+            <div class="race-card">
+              <h3><span>${esc(rc.venue)} 第 ${rc.race_no} 場 · ${esc(rc.course_code)} ${rc.distance_m}m · ${esc(rc.race_class)}</span><span style="color:var(--muted);font-weight:400;">${esc(rc.going)}</span></h3>
+              <div class="table-wrap"><table><thead><tr><th>名次</th><th>號</th><th>馬名</th><th>檔</th><th>騎師</th><th>練馬師</th><th class="num">負磅</th><th class="num">賠率</th><th>時間</th><th>配備</th><th class="wrap">沿途評述</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
+              <div class="divs">${divHtml}</div>
+            </div>`;
+        }).join('') || '<div class="panel">當日無賽事記錄。</div>';
+      } catch (err) {
+        const msg = err && err.message ? err.message : String(err);
+        el('rd-container').innerHTML = `<div class="panel" style="color:var(--danger);">讀取失敗：${esc(msg)}</div>`;
+      }
+    }
+
+    async function exportCsv(whereSql, args, filename) {
+      if (!sqlDb) return;
+      setStatus('準備匯出 CSV 中…');
+      try {
+        const rows = queryAll(
+          `SELECT r.date, r.venue, r.race_no, r.course_code, r.distance_m, r.race_class, r.going,
+                  r.place_raw, r.field_size, r.horse_no, r.horse_code, r.clean_name,
+                  r.jockey, r.trainer, r.actual_wt_lbs, r.declared_wt_lbs, r.draw, r.lbw,
+                  r.running_pos, r.finish_time, r.win_odds, r.is_fav, r.win_div,
+                  r.gear, r.is_first_b, r.prev_date, r.prev_venue, r.prev_place_num,
+                  r.prev_win_odds, r.prev_is_fav, r.prev_jockey, r.prev_trainer, c.commentary
+           FROM (
+             SELECT * FROM runners WHERE ${whereSql}
+             ORDER BY date DESC, venue, race_no, COALESCE(place_num, 99)
+             LIMIT 20000
+           ) r
+           LEFT JOIN commentaries c ON c.id = r.id
+           ORDER BY r.date DESC, r.venue, r.race_no, COALESCE(r.place_num, 99)`,
+          args
+        );
+        const headers = [
+          "日期","馬場","場次","跑道欄","途程(m)","班次","場地狀況",
+          "名次","出賽匹數","馬號","馬匹編號","馬名",
+          "騎師","練馬師","實際負磅","體重","檔位","頭馬距離",
+          "走位","完成時間","獨贏賠率","是否大熱","獨贏派彩($10)",
+          "配備","首次戴眼罩(B1)","前仗日期","前仗馬場","前仗名次",
+          "前仗賠率","前仗大熱","前仗騎師","前仗練馬師","沿途評述"
+        ];
+        const keys = [
+          "date","venue","race_no","course_code","distance_m","race_class","going",
+          "place_raw","field_size","horse_no","horse_code","clean_name",
+          "jockey","trainer","actual_wt_lbs","declared_wt_lbs","draw","lbw",
+          "running_pos","finish_time","win_odds","is_fav","win_div",
+          "gear","is_first_b","prev_date","prev_venue","prev_place_num",
+          "prev_win_odds","prev_is_fav","prev_jockey","prev_trainer","commentary"
+        ];
+        const csvCell = (v) => {
+          const s = String(v ?? '');
+          return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        };
+        const lines = [headers.join(',')];
+        for (const r of rows) lines.push(keys.map((k) => csvCell(r[k])).join(','));
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        setStatus(`已匯出 ${rows.length.toLocaleString()} 筆 CSV（單次上限 20,000 筆）。`);
+      } catch (err) {
+        setStatus(`匯出失敗：${err && err.message ? err.message : err}`, true);
+      }
+    }
+
+    function applyPreset(name) {
+      resetFilters();
+      el('f-date-from').value = '2023-09-01';
+      if (name === 'trainer_repeat') {
+        activePresetMode = 'trainer_repeat';
+        activeGroupBy = 'trainer';
+        activeMinN = 20;
+      } else if (name === 'purton_switch') {
+        el('f-jockey').value = '潘頓';
+        activePresetMode = 'purton_switch';
+        activeGroupBy = 'venue';
+        activeMinN = 50;
+      }
+      updatePresetPill();
+      runQuery();
+    }
+
+    async function init() {
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          ['filter', 'raceday', 'info'].forEach((t) => el('tab-' + t).classList.toggle('hidden', t !== btn.dataset.tab));
+          if (btn.dataset.tab === 'raceday' && !el('rd-container').innerHTML) loadRaceDay();
+        });
+      });
+      document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => applyPreset(c.dataset.preset)));
+      el('btn-run').addEventListener('click', runQuery);
+      el('btn-reset').addEventListener('click', () => { resetFilters(); runQuery(); });
+      el('active-preset-pill').addEventListener('click', () => {
+        activePresetMode = '';
+        activeGroupBy = '';
+        activeMinN = 15;
+        updatePresetPill();
+        runQuery();
+      });
+      el('btn-export-csv').addEventListener('click', () => {
+        const { whereSql, args } = buildWhere();
+        exportCsv(whereSql, args, 'hkjc_query_export.csv');
+      });
+      el('btn-load-rd').addEventListener('click', loadRaceDay);
+      el('btn-export-rd').addEventListener('click', () => {
+        const d = el('rd-date').value;
+        if (d) exportCsv("started = 1 AND date = ?", [d], `hkjc_${d}.csv`);
+      });
+
+      try {
+        const metaRes = await fetch('./db/meta.json?cb=' + Date.now(), { cache: 'no-store' });
+        if (!metaRes.ok) throw new Error(`無法讀取 meta.json (HTTP ${metaRes.status})`);
+        const metaInfo = await metaRes.json();
+        const SQL = await initSqlJs({ locateFile: (fn) => './vendor/' + fn });
+        const dbBytes = await loadWebDatabase(metaInfo);
+        sqlDb = new SQL.Database(dbBytes);
+
+        const metaRows = queryAll("SELECT value FROM meta WHERE key = 'summary'");
+        const m = JSON.parse(metaRows[0].value);
+        el('header-meta').textContent = `範圍：${m.min_date} 至 ${m.max_date}｜${m.days.toLocaleString()} 個賽馬日 · ${m.races.toLocaleString()} 場 · ${m.started_rows.toLocaleString()} 出賽人次 · ${m.dividends.toLocaleString()} 行派彩`;
+        m.course_codes.forEach((v) => el('f-course').add(new Option(v, v)));
+        m.distances.forEach((v) => el('f-distance').add(new Option(`${v}m`, v)));
+        m.jockeys.forEach((v) => {
+          el('f-prev-jockey').add(new Option(v, v));
+          el('f-jockey').add(new Option(v, v));
+        });
+        m.trainers.forEach((v) => el('f-trainer').add(new Option(v, v)));
+        m.dates.forEach((v) => el('rd-date').add(new Option(v, v)));
+        applyPreset('trainer_repeat');
+      } catch (err) {
+        el('header-meta').textContent = `初始化失敗：${err && err.message ? err.message : err}`;
+        el('header-meta').style.color = 'var(--danger)';
+        setStatus(`無法載入數據庫：${err && err.message ? err.message : err}`, true);
+      }
+    }
+    init();
+  </script>
+</body>
+</html>

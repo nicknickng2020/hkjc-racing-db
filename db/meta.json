@@ -1,0 +1,14 @@
+{
+  "min_date": "2016-01-01",
+  "max_date": "2026-12-23",
+  "total_rows": 113014,
+  "started_rows": 111094,
+  "days": 962,
+  "races": 9100,
+  "dividends": 100422,
+  "source_commit": "15c2332",
+  "web_gz_file": "hkjc_web.sqlite.gz",
+  "web_gz_hash": "dc2730eb6782",
+  "web_gz_bytes": 13057615,
+  "web_raw_bytes": 52269056
+}
