@@ -108,6 +108,103 @@
       max-width: 1400px; margin: 0 auto; padding: 0 16px 32px;
       color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between;
     }
+    /* W/P Odds Trends (hk33-style matrix) */
+    .odds-toolbar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
+    .odds-toolbar label { min-width: 120px; }
+    .seg-group { display: inline-flex; background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 2px; gap: 2px; }
+    .seg-btn {
+      background: transparent; color: var(--muted); border: none; border-radius: 6px;
+      padding: 6px 11px; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .seg-btn.active { background: var(--accent); color: #082f49; }
+    .seg-btn.active.win { background: var(--accent2); color: #052e16; }
+    .race-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .race-pill {
+      background: var(--panel2); color: var(--muted); border: 1px solid var(--border);
+      padding: 5px 11px; border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .race-pill:hover { border-color: var(--accent); color: var(--text); }
+    .race-pill.active { background: rgba(14,165,233,0.2); border-color: var(--accent); color: #e0f2fe; }
+    .odds-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 10px; font-size: 11.5px; color: var(--muted); }
+    .lg-item { display: inline-flex; align-items: center; gap: 5px; }
+    .lg-swatch { width: 14px; height: 14px; border-radius: 3px; display: inline-block; border: 1px solid rgba(255,255,255,0.12); }
+    .matrix-wrap {
+      overflow: auto; max-height: 70vh; -webkit-overflow-scrolling: touch;
+      border-radius: 8px; border: 1px solid var(--border); background: #0f172a;
+    }
+    table.odds-matrix { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; }
+    table.odds-matrix th, table.odds-matrix td {
+      padding: 6px 7px; border-bottom: 1px solid #243247; border-right: 1px solid rgba(51,65,85,0.45);
+      text-align: center; white-space: nowrap; vertical-align: middle;
+    }
+    table.odds-matrix thead th {
+      position: sticky; top: 0; z-index: 4; background: #0b1220; color: var(--muted);
+      font-size: 11px; line-height: 1.25; font-weight: 600; border-bottom: 1px solid var(--border);
+    }
+    table.odds-matrix th.day-sep, table.odds-matrix td.day-sep { border-left: 2px solid #475569; }
+    table.odds-matrix .col-horse {
+      position: sticky; left: 0; z-index: 3; background: #111827; text-align: left;
+      min-width: 164px; max-width: 210px; padding: 6px 10px; border-right: 2px solid #334155;
+    }
+    table.odds-matrix thead .col-horse { z-index: 6; background: #0b1220; }
+    table.odds-matrix .col-pin { background: #111827; min-width: 56px; font-weight: 600; }
+    table.odds-matrix thead .col-pin { background: #0b1220; }
+    @media (min-width: 960px) {
+      table.odds-matrix .pin-open { position: sticky; left: 196px; z-index: 3; }
+      table.odds-matrix .pin-last { position: sticky; left: 252px; z-index: 3; }
+      table.odds-matrix .pin-chg { position: sticky; left: 308px; z-index: 3; border-right: 2px solid #334155; }
+      table.odds-matrix .col-horse { width: 196px; min-width: 196px; max-width: 196px; }
+      table.odds-matrix .pin-open, table.odds-matrix .pin-last, table.odds-matrix .pin-chg { width: 56px; min-width: 56px; }
+      table.odds-matrix thead .pin-open, table.odds-matrix thead .pin-last, table.odds-matrix thead .pin-chg { z-index: 6; }
+    }
+    .h-top { display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--text); }
+    .h-no {
+      display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 18px;
+      padding: 0 4px; border-radius: 4px; background: #334155; color: #f8fafc; font-size: 11px; font-weight: 700;
+    }
+    .h-sub { color: var(--muted); font-size: 10.5px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; }
+    .h-pool { display: inline-block; min-width: 16px; padding: 0 4px; border-radius: 3px; font-size: 10px; font-weight: 700; margin-left: auto; }
+    .hp-w { background: rgba(16,185,129,0.2); color: #34d399; }
+    .hp-p { background: rgba(14,165,233,0.2); color: #7dd3fc; }
+    tr.horse-row { cursor: pointer; }
+    tr.horse-row:hover td.col-horse, tr.horse-row:hover td.col-pin { background: #1e293b; }
+    tr.horse-row.selected td.col-horse, tr.horse-row.selected td.col-pin { background: #172554; }
+    tr.horse-row.pair-sep td { border-bottom: 2px solid #334155; }
+    td.oc-cell { min-width: 54px; line-height: 1.2; position: relative; }
+    td.oc-open { color: #e2e8f0; font-weight: 600; background: rgba(148,163,184,0.06); }
+    td.oc-unch { color: rgba(148,163,184,0.44); }
+    td.oc-empty { color: rgba(148,163,184,0.25); }
+    td.oc-drop-sm { color: #6ee7b7; background: rgba(16,185,129,0.10); }
+    td.oc-drop-md { color: #a7f3d0; background: rgba(16,185,129,0.24); font-weight: 600; }
+    td.oc-drop-lg { color: #ecfdf5; background: #047857; font-weight: 700; }
+    td.oc-drop-xl { color: #ecfdf5; background: #065f46; font-weight: 700; box-shadow: inset 0 0 0 1.5px #fbbf24; }
+    td.oc-rise-sm { color: #fda4af; background: rgba(244,63,94,0.08); }
+    td.oc-rise-lg { color: #ffe4e6; background: rgba(225,29,72,0.30); font-weight: 600; }
+    td.oc-fav { box-shadow: inset 0 -2.5px 0 rgba(245,158,11,0.9); }
+    td.oc-drop-xl.oc-fav { box-shadow: inset 0 0 0 1.5px #fbbf24, inset 0 -3px 0 #f59e0b; }
+    .oc-val { display: block; font-size: 12px; }
+    .oc-pct { display: block; font-size: 9.5px; opacity: 0.92; margin-top: 1px; }
+    .fav-star { color: #fbbf24; font-size: 9px; margin-left: 1px; vertical-align: super; }
+    tr.pool-row td { background: #0b1220; color: #cbd5e1; font-size: 11px; font-weight: 600; border-top: 1px solid var(--border); }
+    tr.pool-row td.col-horse { background: #0b1220; color: var(--muted); }
+    tr.pool-row td.col-pin { background: #0b1220; color: var(--muted); }
+    tr.pool-row td.inc-pos { color: #7dd3fc; font-weight: 500; }
+    .chart-drawer {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; margin-bottom: 14px;
+    }
+    .chart-hdr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .chart-stats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .stat-pill { background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 3px 9px; font-size: 12px; color: #cbd5e1; }
+    .chart-svg-wrap { width: 100%; overflow-x: auto; background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+    .odds-hint { color: var(--muted); font-size: 12px; margin: 8px 0 10px; }
+    @media (max-width: 640px) {
+      table.odds-matrix .col-horse { min-width: 138px; max-width: 148px; padding: 5px 7px; }
+      .odds-toolbar label { min-width: 0; flex: 1 1 130px; }
+      td.oc-cell { min-width: 48px; padding: 5px 4px; }
+      .h-top { font-size: 11.5px; }
+    }
     @media (max-width: 640px) {
       header { padding: 12px 14px; }
       header h1 { font-size: 16px; }
@@ -135,6 +232,7 @@
   <nav class="tabs">
     <button class="tab-btn active" data-tab="filter">🔍 條件回測篩選器</button>
     <button class="tab-btn" data-tab="raceday">📅 賽日賽果＋派彩</button>
+    <button class="tab-btn" data-tab="odds">📈 獨贏／位置走勢</button>
     <button class="tab-btn" data-tab="info">ℹ️ 數據庫與下載</button>
   </nav>
 
@@ -243,8 +341,83 @@
         </label>
         <button class="primary" id="btn-load-rd" type="button">讀取賽果＋派彩</button>
         <button class="secondary" id="btn-export-rd" type="button">📥 匯出當日 CSV</button>
+        <button class="secondary hidden" id="btn-rd-to-odds" type="button">📈 查看當日獨贏／位置走勢</button>
       </div>
       <div id="rd-container"></div>
+    </section>
+
+    <section id="tab-odds" class="hidden">
+      <div class="panel">
+        <div class="odds-toolbar">
+          <label>賽馬日
+            <select id="ot-meeting"></select>
+          </label>
+          <label>彩池顯示
+            <div class="seg-group" id="ot-pool-group">
+              <button type="button" class="seg-btn win active" data-pool="WIN">獨贏 (WIN)</button>
+              <button type="button" class="seg-btn" data-pool="PLA">位置 (PLA)</button>
+              <button type="button" class="seg-btn" data-pool="BOTH">雙池對照</button>
+            </div>
+          </label>
+          <label>馬匹排序
+            <select id="ot-sort">
+              <option value="horse_no">按馬號</option>
+              <option value="final_odds">按最後賠率 (熱→冷)</option>
+              <option value="total_drop">按開飛跌幅 (大跌先)</option>
+              <option value="max_step_drop">按單格暴跌 (突襲先)</option>
+              <option value="final_pos">按賽果名次</option>
+            </select>
+          </label>
+          <label>時間方向
+            <div class="seg-group" id="ot-dir-group">
+              <button type="button" class="seg-btn active" data-dir="asc">舊 → 新</button>
+              <button type="button" class="seg-btn" data-dir="desc">新 → 舊</button>
+            </div>
+          </label>
+          <button class="secondary" id="btn-export-odds" type="button">📥 匯出本場 CSV</button>
+        </div>
+
+        <div class="checks" style="margin-top:10px;">
+          <label><input type="checkbox" id="ot-show-pct" checked /> 大異動顯示百分比</label>
+          <label><input type="checkbox" id="ot-mute-unch" checked /> 淡化無變化格（仿 hk33）</label>
+          <span class="status-line" id="ot-status">尚未載入走勢資料</span>
+        </div>
+
+        <div class="race-pills" id="ot-races"></div>
+
+        <div class="odds-legend">
+          <span class="lg-item"><span class="lg-swatch" style="background:#065f46;border-color:#fbbf24;"></span>單格暴跌 ≤-30%</span>
+          <span class="lg-item"><span class="lg-swatch" style="background:#047857;"></span>大落飛 ≤-20%</span>
+          <span class="lg-item"><span class="lg-swatch" style="background:rgba(16,185,129,0.24);"></span>落飛 -10%~-20%</span>
+          <span class="lg-item"><span class="lg-swatch" style="background:rgba(225,29,72,0.30);"></span>大回飛 ≥+20%</span>
+          <span class="lg-item"><span style="color:#fbbf24;font-weight:700;">★</span> 當時大熱（黃底線）</span>
+          <span class="lg-item"><span style="color:rgba(148,163,184,0.5);">灰字</span> = 無變化沿用前格</span>
+        </div>
+      </div>
+
+      <div class="kpis" id="ot-kpis">
+        <div class="kpi"><div class="k">獨贏總池 (WIN)</div><div class="v" id="ok-win">—</div></div>
+        <div class="kpi"><div class="k">位置總池 (PLA)</div><div class="v" id="ok-pla">—</div></div>
+        <div class="kpi"><div class="k">WIN / PLA 比率</div><div class="v" id="ok-ratio">—</div></div>
+        <div class="kpi"><div class="k">全場最大跌幅焦點</div><div class="v" id="ok-topdrop" style="font-size:16px;">—</div></div>
+        <div class="kpi"><div class="k">異動快照點數</div><div class="v" id="ok-snaps" style="font-size:18px;">—</div></div>
+      </div>
+
+      <div class="chart-drawer hidden" id="ot-chart-drawer">
+        <div class="chart-hdr">
+          <strong id="ot-chart-title" style="font-size:15px;"></strong>
+          <button type="button" class="secondary" id="ot-chart-close" style="padding:4px 10px;font-size:12px;">✕ 收起走勢圖</button>
+        </div>
+        <div class="chart-stats" id="ot-chart-stats"></div>
+        <div class="chart-svg-wrap" id="ot-chart-svg"></div>
+      </div>
+
+      <div class="panel" style="padding:10px 12px;">
+        <div class="odds-hint" style="margin-top:0;">💡 撳任意一隻馬可以展開<strong>獨贏＋位置雙線走勢圖</strong>；直線分隔代表<strong>隔夜轉賽日</strong>。數據源自 HKJC 公開 GraphQL 即時賠率（自動記錄，非第三方網站，不含個人投注資料）。</div>
+        <div class="matrix-wrap" id="ot-matrix-wrap">
+          <div style="padding:28px;text-align:center;color:var(--muted);">按分頁後會自動載入最新走勢…</div>
+        </div>
+      </div>
     </section>
 
     <section id="tab-info" class="hidden">
@@ -255,6 +428,7 @@
             <li><a href="https://github.com/nicknickng2020/hkjc-racing-db/releases/latest/download/hkjc_recent_3seasons_2023_2026.csv">hkjc_recent_3seasons_2023_2026.csv</a>（約 9.8 MB，Excel 直開 UTF-8 BOM）</li>
             <li><a href="https://github.com/nicknickng2020/hkjc-racing-db/releases/latest/download/hkjc.sqlite.gz">hkjc.sqlite.gz</a>（約 15.3 MB，壓縮版 11 年全庫）</li>
             <li><a href="https://github.com/nicknickng2020/hkjc-racing-db/releases/latest/download/hkjc.sqlite">hkjc.sqlite</a>（約 62 MB，原始 43 欄完整 SQLite）</li>
+            <li><a href="https://github.com/nicknickng2020/hkjc-racing-db/releases/tag/wp-odds-archive">wp-odds-archive / wp_trends.sqlite.gz</a>（HKJC 公開獨贏／位置飛數走勢庫）</li>
             <li><a href="https://github.com/nicknickng2020/hkjc-racing-db">GitHub Repo 主頁</a></li>
           </ul>
           <p style="color:var(--muted);font-size:12px;">網頁版首次會載入約 12 MB 壓縮檔並自動快取喺瀏覽器（<code>sql.js</code> 本地記憶體查詢，免伺服器、每下查詢只需幾十毫秒，下次開啟 0 MB 流量）。</p>
@@ -265,6 +439,7 @@
             <li><code>runners</code>：112,906 筆出賽紀錄（2016–2026），含前仗名次／大熱／騎師／練馬師與歷史首次戴眼罩（<code>is_first_b</code>）。</li>
             <li><code>commentaries</code>：已拆表儲存沿途評述，令手機條件回測毋須下載大段文字，速度大幅提升。</li>
             <li><code>dividends</code>：100,268 行各彩池派彩紀錄（獨贏、位置、連贏、位置Q、二重彩、三重彩、單T、四連環、四重彩等）。</li>
+            <li><code>db/wp_trends/</code>：自 2026-12-23 起由 GitHub Actions 自動定時記錄嘅 HKJC 公開獨贏／位置賠率異動與彩池總額（只存公開資料，每賽日約 85 KB）。</li>
             <li>原始開源數據來源：<a href="https://github.com/sleepingarhat/tianxi-racing" style="color:#7dd3fc;">sleepingarhat/tianxi-racing</a>（公開香港賽馬歷史賽果，不含任何個人投注資料）。</li>
           </ul>
           <p style="color:var(--warn);font-size:12px;">* 原始檔 2026-06-24 及之前嘅「位置」派彩只保留咗冠軍一行，故「上名率」一律以官方規則（<code>field_size ≥ 8</code> 前三／<code>4–7</code> 前二）計算；<strong>2026-06-27 起</strong>已具備 100% 完整真實位置派彩，並單獨計算「位置 ROI」。獨贏 <code>W ROI</code> 則為全庫完整真實派彩。</p>
@@ -750,14 +925,545 @@
       runQuery();
     }
 
+    // ==================== W/P Odds Trends (hk33-style) ====================
+    const oddsState = {
+      index: null,
+      cache: new Map(),
+      meetingFile: '',
+      raceNo: 1,
+      pool: 'WIN', // 'WIN' | 'PLA' | 'BOTH'
+      dir: 'asc',  // 'asc' | 'desc'
+      sort: 'horse_no',
+      showPct: true,
+      muteUnch: true,
+      selectedHorse: null,
+    };
+
+    const fmtMoneyShort = (v) => {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return '—';
+      const n = Number(v);
+      if (Math.abs(n) >= 1e8) return (n / 1e8).toFixed(2) + '億';
+      if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+      if (Math.abs(n) >= 1e3) return Math.round(n / 1e3) + 'K';
+      return String(Math.round(n));
+    };
+    const fmtOdds = (v) => {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return '—';
+      const n = Number(v);
+      return n >= 100 ? String(Math.round(n)) : (Math.round(n * 10) / 10).toFixed(n % 1 === 0 && n >= 10 ? 0 : 1);
+    };
+    const venueLabel = (v) => v === 'HV' ? '跑馬地 HV' : (v === 'ST' ? '沙田 ST' : v);
+
+    async function ensureOddsIndex() {
+      if (oddsState.index) return oddsState.index;
+      const res = await fetch('./db/wp_trends/index.json?cb=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error(`無法載入 wp_trends/index.json (HTTP ${res.status})`);
+      oddsState.index = await res.json();
+      updateRdToOddsBtn();
+      return oddsState.index;
+    }
+
+    function updateRdToOddsBtn() {
+      const btn = el('btn-rd-to-odds');
+      if (!btn) return;
+      const d = el('rd-date').value;
+      const hit = oddsState.index && (oddsState.index.meetings || []).find((m) => m.date === d);
+      if (hit) {
+        btn.classList.remove('hidden');
+        btn.dataset.file = hit.file;
+      } else {
+        btn.classList.add('hidden');
+        btn.dataset.file = '';
+      }
+    }
+
+    async function loadOddsMeeting(file) {
+      if (oddsState.cache.has(file)) return oddsState.cache.get(file);
+      const res = await fetch(`./db/wp_trends/${encodeURIComponent(file)}?cb=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`無法載入 ${file} (HTTP ${res.status})`);
+      const data = await res.json();
+      oddsState.cache.set(file, data);
+      return data;
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+      ['filter', 'raceday', 'odds', 'info'].forEach((t) => el('tab-' + t).classList.toggle('hidden', t !== tabName));
+      if (tabName === 'raceday' && !el('rd-container').innerHTML) loadRaceDay();
+      if (tabName === 'odds') openOddsTab();
+    }
+
+    async function openOddsTab(targetFile = '') {
+      const st = el('ot-status');
+      try {
+        st.textContent = '載入飛數索引中…';
+        st.style.color = 'var(--muted)';
+        const idx = await ensureOddsIndex();
+        const meetings = idx.meetings || [];
+        const sel = el('ot-meeting');
+        if (!sel.options.length) {
+          meetings.forEach((m) => {
+            const invTxt = m.total_inv ? ` · $${fmtMoneyShort(m.total_inv)}` : '';
+            sel.add(new Option(`${m.date} ${venueLabel(m.venue)} (${m.race_count}場${invTxt})`, m.file));
+          });
+        }
+        if (!meetings.length) {
+          el('ot-matrix-wrap').innerHTML = '<div style="padding:28px;text-align:center;color:var(--muted);">暫無已記錄嘅獨贏／位置走勢資料。</div>';
+          st.textContent = '暫無資料';
+          return;
+        }
+        const fileToLoad = targetFile || oddsState.meetingFile || meetings[0].file;
+        sel.value = fileToLoad;
+        const needResetRace = oddsState.meetingFile !== fileToLoad;
+        oddsState.meetingFile = fileToLoad;
+        st.textContent = `載入 ${fileToLoad} 中…`;
+        const data = await loadOddsMeeting(fileToLoad);
+        const raceNums = Object.keys(data.races || {}).map(Number).sort((a, b) => a - b);
+        if (needResetRace || !raceNums.includes(oddsState.raceNo)) {
+          oddsState.raceNo = raceNums[0] || 1;
+          oddsState.selectedHorse = null;
+        }
+        renderRacePills(raceNums);
+        renderOddsMatrix();
+        st.textContent = `已更新：${idx.updated_at || data.last_seen || ''} · 累計 ${meetings.length} 個賽日 / ${(idx.total_snapshots || 0).toLocaleString()} 格異動`;
+      } catch (err) {
+        const msg = err && err.message ? err.message : String(err);
+        st.textContent = `載入失敗：${msg}`;
+        st.style.color = 'var(--danger)';
+        el('ot-matrix-wrap').innerHTML = `<div style="padding:24px;color:var(--danger);">無法讀取走勢資料：${esc(msg)}</div>`;
+      }
+    }
+
+    function renderRacePills(raceNums) {
+      el('ot-races').innerHTML = raceNums.map((rn) =>
+        `<button type="button" class="race-pill ${rn === oddsState.raceNo ? 'active' : ''}" data-race="${rn}">R${rn}</button>`
+      ).join('');
+      el('ot-races').querySelectorAll('.race-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          oddsState.raceNo = Number(btn.dataset.race);
+          oddsState.selectedHorse = null;
+          el('ot-races').querySelectorAll('.race-pill').forEach((b) => b.classList.toggle('active', Number(b.dataset.race) === oddsState.raceNo));
+          renderOddsMatrix();
+        });
+      });
+    }
+
+    // Build chronologically forward-filled series for one horse in one pool across given tsList
+    function buildHorseSeries(poolData, horseNo, mergedTs) {
+      const srcTs = (poolData && poolData.ts) || [];
+      const srcArr = (poolData && poolData.odds && poolData.odds[String(horseNo)]) || [];
+      const srcMap = new Map();
+      for (let i = 0; i < srcTs.length; i++) {
+        if (srcArr[i] !== null && srcArr[i] !== undefined) srcMap.set(srcTs[i], srcArr[i]);
+      }
+      const cells = [];
+      let prev = null;
+      let open = null;
+      let last = null;
+      let minVal = Infinity;
+      let maxVal = -Infinity;
+      let maxStepDrop = 0; // most negative %
+      let maxStepInfo = null;
+      let changeCount = 0;
+      let lastFav = 0;
+
+      for (let i = 0; i < mergedTs.length; i++) {
+        const t = mergedTs[i];
+        const raw = srcMap.has(t) ? srcMap.get(t) : null;
+        if (raw && raw[0] !== null && raw[0] !== undefined) {
+          const val = Number(raw[0]);
+          const fav = raw[1] ? 1 : 0;
+          const hkjcDrop = Number(raw[2] || 0);
+          let kind = 'unch';
+          let pct = 0;
+          if (prev === null) {
+            kind = 'open';
+            open = val;
+          } else if (val !== prev) {
+            pct = prev > 0 ? ((val - prev) / prev) * 100 : 0;
+            kind = pct < 0 ? 'drop' : 'rise';
+            changeCount++;
+            if (pct < maxStepDrop) {
+              maxStepDrop = pct;
+              maxStepInfo = { ts: t, from: prev, to: val, pct };
+            }
+          }
+          if (val < minVal) minVal = val;
+          if (val > maxVal) maxVal = val;
+          cells.push({ ts: t, val, prev, pct, fav, hkjcDrop, changed: kind !== 'unch', kind, empty: false });
+          prev = val;
+          last = val;
+          lastFav = fav;
+        } else if (prev !== null) {
+          cells.push({ ts: t, val: prev, prev, pct: 0, fav: lastFav, hkjcDrop: 0, changed: false, kind: 'unch', empty: false });
+        } else {
+          cells.push({ ts: t, val: null, prev: null, pct: 0, fav: 0, hkjcDrop: 0, changed: false, kind: 'empty', empty: true });
+        }
+      }
+      const totalPct = (open !== null && open > 0 && last !== null) ? ((last - open) / open) * 100 : null;
+      return { cells, open, last, minVal: minVal === Infinity ? null : minVal, maxVal: maxVal === -Infinity ? null : maxVal, totalPct, maxStepDrop, maxStepInfo, changeCount, lastFav };
+    }
+
+    function buildPoolInvSeries(poolData, mergedTs) {
+      const srcTs = (poolData && poolData.ts) || [];
+      const srcInv = (poolData && poolData.inv) || [];
+      const map = new Map();
+      for (let i = 0; i < srcTs.length; i++) {
+        if (srcInv[i] !== null && srcInv[i] !== undefined) map.set(srcTs[i], Number(srcInv[i]));
+      }
+      let prev = null;
+      const out = [];
+      for (const t of mergedTs) {
+        if (map.has(t)) {
+          const v = map.get(t);
+          out.push({ ts: t, val: v, inc: prev !== null ? v - prev : null });
+          prev = v;
+        } else {
+          out.push({ ts: t, val: null, inc: null });
+        }
+      }
+      return { series: out, latest: prev };
+    }
+
+    function cellClass(c) {
+      if (c.empty) return 'oc-cell oc-empty';
+      const cls = ['oc-cell'];
+      if (c.kind === 'open') cls.push('oc-open');
+      else if (c.kind === 'unch') cls.push(oddsState.muteUnch ? 'oc-unch' : 'oc-open');
+      else if (c.pct <= -30) cls.push('oc-drop-xl');
+      else if (c.pct <= -20) cls.push('oc-drop-lg');
+      else if (c.pct <= -10) cls.push('oc-drop-md');
+      else if (c.pct < 0) cls.push('oc-drop-sm');
+      else if (c.pct >= 20) cls.push('oc-rise-lg');
+      else cls.push('oc-rise-sm');
+      if (c.fav) cls.push('oc-fav');
+      return cls.join(' ');
+    }
+
+    function fmtPosBadge(pos, status) {
+      const st = String(status || '').toLowerCase();
+      if (st.includes('scratch') || st.includes('withdraw') || st.includes('退出')) {
+        return '<span class="badge" style="background:rgba(148,163,184,0.18);color:#94a3b8;">退</span>';
+      }
+      if (pos === 1) return '<span class="badge b-win">1</span>';
+      if (pos === 2 || pos === 3) return `<span class="badge b-plc">${pos}</span>`;
+      if (pos) return `<span class="badge" style="background:rgba(51,65,85,0.65);color:#cbd5e1;">${pos}</span>`;
+      return '';
+    }
+
+    function renderOddsMatrix() {
+      const meeting = oddsState.cache.get(oddsState.meetingFile);
+      if (!meeting) return;
+      const race = meeting.races && meeting.races[String(oddsState.raceNo)];
+      if (!race) return;
+
+      const winPool = race.pools.WIN || { ts: [], inv: [], odds: {} };
+      const plaPool = race.pools.PLA || { ts: [], inv: [], odds: {} };
+      const mode = oddsState.pool;
+      const mergedTs = mode === 'WIN'
+        ? [...winPool.ts]
+        : (mode === 'PLA' ? [...plaPool.ts] : [...new Set([...winPool.ts, ...plaPool.ts])].sort());
+
+      const winInvObj = buildPoolInvSeries(winPool, mergedTs);
+      const plaInvObj = buildPoolInvSeries(plaPool, mergedTs);
+      const primaryInv = mode === 'PLA' ? plaInvObj.latest : winInvObj.latest;
+
+      // Build horse items with precomputed stats
+      const items = (race.runners || []).map((r) => {
+        const [horseNo, name, draw, jockey, trainer, finalPos, finalWinOdds, status, wt, gear] = r;
+        const winS = buildHorseSeries(winPool, horseNo, mergedTs);
+        const plaS = buildHorseSeries(plaPool, horseNo, mergedTs);
+        const sortS = mode === 'PLA' ? plaS : winS;
+        return { horseNo, name, draw, jockey, trainer, finalPos, finalWinOdds, status, wt, gear, winS, plaS, sortS };
+      });
+
+      // KPIs
+      const ratio = (winInvObj.latest && plaInvObj.latest) ? (winInvObj.latest / plaInvObj.latest).toFixed(2) + 'x' : '—';
+      el('ok-win').textContent = winInvObj.latest ? `HK$${fmtMoneyShort(winInvObj.latest)}` : '—';
+      el('ok-pla').textContent = plaInvObj.latest ? `HK$${fmtMoneyShort(plaInvObj.latest)}` : '—';
+      el('ok-ratio').textContent = ratio;
+      el('ok-snaps').textContent = `${mergedTs.length} 點`;
+      const topDrop = [...items].filter((it) => it.winS.totalPct !== null).sort((a, b) => a.winS.totalPct - b.winS.totalPct)[0];
+      if (topDrop) {
+        const p = topDrop.winS.totalPct;
+        el('ok-topdrop').innerHTML = `#${topDrop.horseNo} ${esc(topDrop.name)} <span class="${p < 0 ? 'pos' : 'neg'}">${p > 0 ? '+' : ''}${p.toFixed(0)}%</span>`;
+      } else {
+        el('ok-topdrop').textContent = '—';
+      }
+
+      // Sort rows
+      items.sort((a, b) => {
+        if (oddsState.sort === 'final_odds') {
+          const av = a.sortS.last ?? 9999, bv = b.sortS.last ?? 9999;
+          return av - bv || a.horseNo - b.horseNo;
+        }
+        if (oddsState.sort === 'total_drop') {
+          const av = a.sortS.totalPct ?? 9999, bv = b.sortS.totalPct ?? 9999;
+          return av - bv || a.horseNo - b.horseNo;
+        }
+        if (oddsState.sort === 'max_step_drop') {
+          const av = a.sortS.maxStepDrop ?? 0, bv = b.sortS.maxStepDrop ?? 0;
+          return av - bv || a.horseNo - b.horseNo;
+        }
+        if (oddsState.sort === 'final_pos') {
+          const av = a.finalPos ?? 999, bv = b.finalPos ?? 999;
+          return av - bv || a.horseNo - b.horseNo;
+        }
+        return a.horseNo - b.horseNo;
+      });
+
+      // Column order (always computed asc, reversed only for display)
+      const colIdxs = mergedTs.map((_, i) => i);
+      if (oddsState.dir === 'desc') colIdxs.reverse();
+
+      const daySepSet = new Set();
+      for (let p = 1; p < colIdxs.length; p++) {
+        const prevDay = (mergedTs[colIdxs[p - 1]] || '').slice(0, 10);
+        const curDay = (mergedTs[colIdxs[p]] || '').slice(0, 10);
+        if (prevDay && curDay && prevDay !== curDay) daySepSet.add(p);
+      }
+
+      const thCols = colIdxs.map((idx, p) => {
+        const t = mergedTs[idx] || '';
+        const mmdd = t.slice(5, 10).replace('-', '/');
+        const hhmm = t.slice(11, 16);
+        const sep = daySepSet.has(p) ? ' day-sep' : '';
+        return `<th class="${sep}" title="${esc(t)}"><div>${esc(mmdd)}</div><div style="color:var(--text);">${esc(hhmm)}</div></th>`;
+      }).join('');
+
+      const renderCells = (series, horseName, horseNo) => colIdxs.map((idx, p) => {
+        const c = series.cells[idx];
+        const sep = daySepSet.has(p) ? ' day-sep' : '';
+        if (c.empty) return `<td class="${cellClass(c)}${sep}">—</td>`;
+        const showPctNow = oddsState.showPct && c.changed && (c.pct <= -10 || c.pct >= 20);
+        const tip = c.kind === 'open'
+          ? `#${horseNo} ${horseName}｜${c.ts.replace('T', ' ')}｜開飛 ${fmtOdds(c.val)}${c.fav ? ' ★大熱' : ''}`
+          : (c.changed
+              ? `#${horseNo} ${horseName}｜${c.ts.replace('T', ' ')}｜${fmtOdds(c.prev)} → ${fmtOdds(c.val)} (${c.pct > 0 ? '+' : ''}${c.pct.toFixed(1)}%)${c.fav ? ' ★大熱' : ''}`
+              : `#${horseNo} ${horseName}｜${c.ts.replace('T', ' ')}｜${fmtOdds(c.val)} (不變)`);
+        const star = c.fav && (c.changed || c.kind === 'open') ? '<sup class="fav-star">★</sup>' : '';
+        const pctLine = showPctNow ? `<span class="oc-pct">${c.pct > 0 ? '+' : ''}${Math.round(c.pct)}%</span>` : '';
+        return `<td class="${cellClass(c)}${sep}" title="${esc(tip)}"><span class="oc-val">${fmtOdds(c.val)}${star}</span>${pctLine}</td>`;
+      }).join('');
+
+      const fmtChgCell = (s) => {
+        if (s.totalPct === null) return '<span style="color:var(--muted);">—</span>';
+        const cls = s.totalPct <= -10 ? 'pos' : (s.totalPct >= 15 ? 'neg' : '');
+        const sign = s.totalPct > 0 ? '+' : '';
+        return `<span class="${cls}">${sign}${Math.round(s.totalPct)}%</span>`;
+      };
+
+      const rowsHtml = [];
+      for (const it of items) {
+        const selCls = oddsState.selectedHorse === it.horseNo ? ' selected' : '';
+        const posBadge = fmtPosBadge(it.finalPos, it.status);
+        const metaSub = `${it.draw ? it.draw + '檔 · ' : ''}${esc(it.jockey)} / ${esc(it.trainer)}`;
+        const poolsToRender = mode === 'BOTH' ? ['WIN', 'PLA'] : [mode];
+
+        poolsToRender.forEach((pt, pi) => {
+          const s = pt === 'WIN' ? it.winS : it.plaS;
+          const pairCls = (mode === 'BOTH' && pi === 1) ? ' pair-sep' : '';
+          const poolBadge = mode === 'BOTH' ? `<span class="h-pool ${pt === 'WIN' ? 'hp-w' : 'hp-p'}">${pt === 'WIN' ? 'W' : 'P'}</span>` : '';
+          const firstRowInfo = pi === 0
+            ? `<div class="h-top"><span class="h-no">${it.horseNo}</span><strong>${esc(it.name)}</strong>${posBadge}${poolBadge}</div><div class="h-sub">${metaSub}</div>`
+            : `<div class="h-top" style="color:var(--muted);font-size:11px;padding-left:25px;">位置 (PLA)${poolBadge}</div>`;
+          rowsHtml.push(`
+            <tr class="horse-row${selCls}${pairCls}" data-horse="${it.horseNo}">
+              <td class="col-horse">${firstRowInfo}</td>
+              <td class="col-pin pin-open">${fmtOdds(s.open)}</td>
+              <td class="col-pin pin-last" style="color:#f8fafc;">${fmtOdds(s.last)}${s.lastFav ? '<sup class="fav-star">★</sup>' : ''}</td>
+              <td class="col-pin pin-chg">${fmtChgCell(s)}</td>
+              ${renderCells(s, it.name, it.horseNo)}
+            </tr>`);
+        });
+      }
+
+      const poolFooterRow = (label, invObj) => {
+        const tds = colIdxs.map((idx, p) => {
+          const item = invObj.series[idx];
+          const sep = daySepSet.has(p) ? ' day-sep' : '';
+          if (item.val === null) return `<td class="${sep}" style="color:rgba(148,163,184,0.3);">—</td>`;
+          const incTxt = (item.inc !== null && item.inc > 0) ? `<span class="oc-pct" style="color:#7dd3fc;">+${fmtMoneyShort(item.inc)}</span>` : '';
+          return `<td class="${sep}" title="累計總池 HK$${Math.round(item.val).toLocaleString()}"><span class="oc-val">${fmtMoneyShort(item.val)}</span>${incTxt}</td>`;
+        }).join('');
+        return `<tr class="pool-row"><td class="col-horse">${label}</td><td class="col-pin pin-open">—</td><td class="col-pin pin-last" style="color:#f8fafc;">${invObj.latest ? fmtMoneyShort(invObj.latest) : '—'}</td><td class="col-pin pin-chg">總池</td>${tds}</tr>`;
+      };
+
+      const footerHtml = mode === 'BOTH'
+        ? poolFooterRow('獨贏總池 (HK$)', winInvObj) + poolFooterRow('位置總池 (HK$)', plaInvObj)
+        : (mode === 'PLA' ? poolFooterRow('位置總池 (HK$)', plaInvObj) : poolFooterRow('獨贏總池 (HK$)', winInvObj));
+
+      el('ot-matrix-wrap').innerHTML = `
+        <table class="odds-matrix">
+          <thead>
+            <tr>
+              <th class="col-horse">R${oddsState.raceNo} 馬匹（號 / 名 / 檔 / 騎練）</th>
+              <th class="col-pin pin-open">開飛</th>
+              <th class="col-pin pin-last">最後</th>
+              <th class="col-pin pin-chg">總變化</th>
+              ${thCols}
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml.join('')}
+            ${footerHtml}
+          </tbody>
+        </table>`;
+
+      el('ot-matrix-wrap').querySelectorAll('tr.horse-row').forEach((tr) => {
+        tr.addEventListener('click', () => {
+          const hn = Number(tr.dataset.horse);
+          oddsState.selectedHorse = (oddsState.selectedHorse === hn) ? null : hn;
+          el('ot-matrix-wrap').querySelectorAll('tr.horse-row').forEach((r) => r.classList.toggle('selected', Number(r.dataset.horse) === oddsState.selectedHorse));
+          renderHorseChart(items, mergedTs, winInvObj);
+        });
+      });
+
+      renderHorseChart(items, mergedTs, winInvObj);
+    }
+
+    function renderHorseChart(items, mergedTs, winInvObj) {
+      const drawer = el('ot-chart-drawer');
+      if (!oddsState.selectedHorse) {
+        drawer.classList.add('hidden');
+        return;
+      }
+      const it = items.find((x) => x.horseNo === oddsState.selectedHorse);
+      if (!it) {
+        drawer.classList.add('hidden');
+        return;
+      }
+      drawer.classList.remove('hidden');
+      const posTxt = it.finalPos ? `第${it.finalPos}名` : (it.status || '未完賽');
+      el('ot-chart-title').innerHTML = `R${oddsState.raceNo} #${it.horseNo} ${esc(it.name)} <span style="color:var(--muted);font-weight:400;font-size:12.5px;">· ${it.draw ? it.draw + '檔 · ' : ''}${esc(it.jockey)} / ${esc(it.trainer)} · ${esc(posTxt)}</span>`;
+
+      const winStep = it.winS.maxStepInfo
+        ? `${fmtOdds(it.winS.maxStepInfo.from)}→${fmtOdds(it.winS.maxStepInfo.to)} (${Math.round(it.winS.maxStepInfo.pct)}%)`
+        : '—';
+      el('ot-chart-stats').innerHTML = `
+        <span class="stat-pill">獨贏開飛：<strong style="color:#f8fafc;">${fmtOdds(it.winS.open)}</strong></span>
+        <span class="stat-pill">獨贏最低：<strong class="pos">${fmtOdds(it.winS.minVal)}</strong></span>
+        <span class="stat-pill">獨贏最高：<strong>${fmtOdds(it.winS.maxVal)}</strong></span>
+        <span class="stat-pill">獨贏最後：<strong style="color:#34d399;">${fmtOdds(it.winS.last)}</strong></span>
+        <span class="stat-pill">最大單格跌：<strong>${esc(winStep)}</strong></span>
+        <span class="stat-pill">位置走勢：<strong style="color:#7dd3fc;">${fmtOdds(it.plaS.open)} → ${fmtOdds(it.plaS.last)}</strong></span>`;
+
+      const W = 820, H = 250, padL = 44, padR = 44, padT = 18, padB = 34;
+      const cw = W - padL - padR, ch = H - padT - padB;
+      const n = mergedTs.length;
+      if (n === 0) {
+        el('ot-chart-svg').innerHTML = '<div style="padding:12px;color:var(--muted);">暫無走勢點。</div>';
+        return;
+      }
+      const xOf = (i) => padL + (n === 1 ? cw / 2 : (i / (n - 1)) * cw);
+
+      const wVals = it.winS.cells.map((c) => c.val).filter((v) => v !== null);
+      const pVals = it.plaS.cells.map((c) => c.val).filter((v) => v !== null);
+      const wMin = wVals.length ? Math.floor(Math.min(...wVals) * 0.9) : 1;
+      const wMax = wVals.length ? Math.ceil(Math.max(...wVals) * 1.1) : 10;
+      const wSpan = Math.max(1, wMax - wMin);
+      const yW = (v) => padT + ch - ((v - wMin) / wSpan) * ch;
+
+      const pMin = pVals.length ? Math.max(1, Math.floor(Math.min(...pVals) * 0.9 * 10) / 10) : 1;
+      const pMax = pVals.length ? Math.ceil(Math.max(...pVals) * 1.1 * 10) / 10 : 5;
+      const pSpan = Math.max(0.5, pMax - pMin);
+      const yP = (v) => padT + ch - ((v - pMin) / pSpan) * ch;
+
+      // Grid lines
+      let gridSvg = '';
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + (g / 4) * ch;
+        const wTick = (wMax - (g / 4) * wSpan).toFixed(wSpan < 5 ? 1 : 0);
+        const pTick = (pMax - (g / 4) * pSpan).toFixed(1);
+        gridSvg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#243247" stroke-dasharray="3,3" />`;
+        gridSvg += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#34d399">${wTick}</text>`;
+        gridSvg += `<text x="${W - padR + 6}" y="${y + 4}" text-anchor="start" font-size="10" fill="#38bdf8">${pTick}</text>`;
+      }
+
+      // Pool investment bars (scaled to bottom 28% height)
+      const invVals = winInvObj.series.map((x) => x.val).filter((v) => v !== null);
+      const maxInv = invVals.length ? Math.max(...invVals) : 0;
+      let barsSvg = '';
+      if (maxInv > 0) {
+        const bw = Math.max(4, Math.min(18, cw / Math.max(n, 6) * 0.55));
+        winInvObj.series.forEach((s, i) => {
+          if (s.val === null) return;
+          const bh = (s.val / maxInv) * (ch * 0.28);
+          barsSvg += `<rect x="${(xOf(i) - bw / 2).toFixed(1)}" y="${(padT + ch - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="rgba(245,158,11,0.18)" rx="1"><title>${esc(s.ts.replace('T', ' '))} 獨贏總池 HK$${Math.round(s.val).toLocaleString()}</title></rect>`;
+        });
+      }
+
+      const lineSvg = (cells, yFn, color, label) => {
+        const pts = [];
+        let dots = '';
+        cells.forEach((c, i) => {
+          if (c.val === null) return;
+          const x = xOf(i).toFixed(1), y = yFn(c.val).toFixed(1);
+          pts.push(`${x},${y}`);
+          const r = c.changed && c.pct <= -20 ? 4.2 : (c.changed ? 3 : 1.8);
+          dots += `<circle cx="${x}" cy="${y}" r="${r}" fill="${c.fav ? '#fbbf24' : color}" stroke="#0b1220" stroke-width="1"><title>${label} ${esc(c.ts.replace('T', ' '))}：${fmtOdds(c.val)}${c.fav ? ' ★大熱' : ''}</title></circle>`;
+        });
+        const poly = pts.length > 1 ? `<polyline fill="none" stroke="${color}" stroke-width="2.2" points="${pts.join(' ')}" />` : '';
+        return poly + dots;
+      };
+
+      // X labels
+      const xIdxs = n <= 6 ? mergedTs.map((_, i) => i) : [0, Math.floor(n * 0.25), Math.floor(n * 0.5), Math.floor(n * 0.75), n - 1];
+      const xSvg = [...new Set(xIdxs)].map((i) => {
+        const t = mergedTs[i] || '';
+        const lbl = t.slice(5, 10).replace('-', '/') + ' ' + t.slice(11, 16);
+        return `<text x="${xOf(i).toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="10" fill="#94a3b8">${esc(lbl)}</text>`;
+      }).join('');
+
+      el('ot-chart-svg').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:560px;height:auto;display:block;">
+          ${barsSvg}
+          ${gridSvg}
+          ${lineSvg(it.plaS.cells, yP, '#38bdf8', '位置 PLA')}
+          ${lineSvg(it.winS.cells, yW, '#10b981', '獨贏 WIN')}
+          ${xSvg}
+          <text x="${padL}" y="11" font-size="10" fill="#34d399">● 獨贏 WIN (左軸)</text>
+          <text x="${padL + 115}" y="11" font-size="10" fill="#38bdf8">● 位置 PLA (右軸)</text>
+          <text x="${padL + 230}" y="11" font-size="10" fill="#fbbf24">▮ 獨贏總池 · ★ 當時大熱</text>
+        </svg>`;
+    }
+
+    function exportOddsCsv() {
+      const meeting = oddsState.cache.get(oddsState.meetingFile);
+      if (!meeting) return;
+      const race = meeting.races && meeting.races[String(oddsState.raceNo)];
+      if (!race) return;
+      const poolKey = oddsState.pool === 'PLA' ? 'PLA' : 'WIN';
+      const pData = race.pools[poolKey] || { ts: [], inv: [], odds: {} };
+      const tsList = pData.ts || [];
+      const headers = ['日期', '馬場', '場次', '彩池', '馬號', '馬名', '檔位', '騎師', '練馬師', '名次', '開飛', '最後', '總變化%', ...tsList];
+      const csvCell = (v) => {
+        const s = String(v ?? '');
+        return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      };
+      const lines = [headers.map(csvCell).join(',')];
+      for (const r of (race.runners || [])) {
+        const [horseNo, name, draw, jockey, trainer, finalPos] = r;
+        const s = buildHorseSeries(pData, horseNo, tsList);
+        const row = [
+          meeting.date, meeting.venue, oddsState.raceNo, poolKey, horseNo, name, draw ?? '', jockey, trainer, finalPos ?? '',
+          s.open ?? '', s.last ?? '', s.totalPct !== null ? s.totalPct.toFixed(1) : '',
+          ...s.cells.map((c) => c.val !== null ? c.val : '')
+        ];
+        lines.push(row.map(csvCell).join(','));
+      }
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `hkjc_wp_${meeting.date}_${meeting.venue}_R${oddsState.raceNo}_${poolKey}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    }
+
     async function init() {
       document.querySelectorAll('.tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          ['filter', 'raceday', 'info'].forEach((t) => el('tab-' + t).classList.toggle('hidden', t !== btn.dataset.tab));
-          if (btn.dataset.tab === 'raceday' && !el('rd-container').innerHTML) loadRaceDay();
-        });
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
       document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => applyPreset(c.dataset.preset)));
       el('btn-run').addEventListener('click', runQuery);
@@ -773,11 +1479,45 @@
         const { whereSql, args } = buildWhere();
         exportCsv(whereSql, args, 'hkjc_query_export.csv');
       });
-      el('btn-load-rd').addEventListener('click', loadRaceDay);
+      el('btn-load-rd').addEventListener('click', () => { updateRdToOddsBtn(); loadRaceDay(); });
+      el('rd-date').addEventListener('change', updateRdToOddsBtn);
+      el('btn-rd-to-odds').addEventListener('click', () => {
+        const f = el('btn-rd-to-odds').dataset.file;
+        switchTab('odds');
+        if (f) openOddsTab(f);
+      });
       el('btn-export-rd').addEventListener('click', () => {
         const d = el('rd-date').value;
         if (d) exportCsv("started = 1 AND date = ?", [d], `hkjc_${d}.csv`);
       });
+
+      // W/P Odds Trends listeners
+      el('ot-meeting').addEventListener('change', () => openOddsTab(el('ot-meeting').value));
+      el('ot-sort').addEventListener('change', () => { oddsState.sort = el('ot-sort').value; renderOddsMatrix(); });
+      el('ot-show-pct').addEventListener('change', () => { oddsState.showPct = el('ot-show-pct').checked; renderOddsMatrix(); });
+      el('ot-mute-unch').addEventListener('change', () => { oddsState.muteUnch = el('ot-mute-unch').checked; renderOddsMatrix(); });
+      el('ot-chart-close').addEventListener('click', () => { oddsState.selectedHorse = null; renderOddsMatrix(); });
+      el('btn-export-odds').addEventListener('click', exportOddsCsv);
+      el('ot-pool-group').querySelectorAll('.seg-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          oddsState.pool = b.dataset.pool;
+          el('ot-pool-group').querySelectorAll('.seg-btn').forEach((x) => {
+            x.classList.toggle('active', x === b);
+            x.classList.toggle('win', x === b && x.dataset.pool === 'WIN');
+          });
+          renderOddsMatrix();
+        });
+      });
+      el('ot-dir-group').querySelectorAll('.seg-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          oddsState.dir = b.dataset.dir;
+          el('ot-dir-group').querySelectorAll('.seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+          renderOddsMatrix();
+        });
+      });
+
+      // Preload tiny wp_trends/index.json quietly (400B) so Raceday cross-link knows available meetings
+      ensureOddsIndex().catch(() => {});
 
       try {
         const metaRes = await fetch('./db/meta.json?cb=' + Date.now(), { cache: 'no-store' });
@@ -798,6 +1538,7 @@
         });
         m.trainers.forEach((v) => el('f-trainer').add(new Option(v, v)));
         m.dates.forEach((v) => el('rd-date').add(new Option(v, v)));
+        updateRdToOddsBtn();
         applyPreset('trainer_repeat');
       } catch (err) {
         el('header-meta').textContent = `初始化失敗：${err && err.message ? err.message : err}`;

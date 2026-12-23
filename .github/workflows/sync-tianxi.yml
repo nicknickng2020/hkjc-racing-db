@@ -19,7 +19,7 @@ permissions:
   pages: write
 
 concurrency:
-  group: sync-hkjc-db
+  group: hkjc-db-main-write
   cancel-in-progress: false
 
 jobs:
