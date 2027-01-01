@@ -1,0 +1,48 @@
+{
+  "updated_at": "2027-01-01T18:42:46+08:00",
+  "source": "HKJC public GraphQL WIN/PLA",
+  "meeting_count": 4,
+  "total_snapshots": 27424,
+  "meetings": [
+    {
+      "date": "2027-01-01",
+      "venue": "ST",
+      "race_count": 11,
+      "status": "CLOSED",
+      "total_inv": 1511098413,
+      "last_seen": "2027-01-01T18:42",
+      "snapshots": 8593,
+      "file": "2027-01-01_ST.json"
+    },
+    {
+      "date": "2026-12-29",
+      "venue": "HV",
+      "race_count": 9,
+      "status": "CLOSED",
+      "total_inv": 1204073278,
+      "last_seen": "2026-12-29T23:50",
+      "snapshots": 6376,
+      "file": "2026-12-29_HV.json"
+    },
+    {
+      "date": "2026-12-26",
+      "venue": "ST",
+      "race_count": 11,
+      "status": "CLOSED",
+      "total_inv": 1484062443,
+      "last_seen": "2026-12-26T18:21",
+      "snapshots": 8220,
+      "file": "2026-12-26_ST.json"
+    },
+    {
+      "date": "2026-12-23",
+      "venue": "HV",
+      "race_count": 9,
+      "status": "CLOSED",
+      "total_inv": 1268600870,
+      "last_seen": "2026-12-23T23:42",
+      "snapshots": 4235,
+      "file": "2026-12-23_HV.json"
+    }
+  ]
+}

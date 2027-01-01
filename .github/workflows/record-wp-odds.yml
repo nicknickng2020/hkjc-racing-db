@@ -1,0 +1,199 @@
+name: Record HKJC Public W/P Odds
+
+on:
+  schedule:
+    # All times in UTC (HKT = UTC + 8h).
+    # Standard `ubuntu-latest` runners on PUBLIC repos are 100% FREE & UNLIMITED ($0.00).
+    # 100% Calendar-Agnostic (handles Mon/Tue/Wed/Thu/Fri/Sat/Sun holidays, Day, Twilight & Night!):
+    # - Empirical HKJC pool open time: D-1 12:00 HKT (119/119 meetings in 2025-2026).
+    # - Offset :05 avoids top-of-hour GitHub cron queue jitter and hits just after 12:00/00:00/07:00.
+    # A) Full 24-hour hourly baseline (every single hour 00:05..23:05 HKT — zero overnight blind spots!):
+    #    Covers D-1 opening/evening (12-23), ALL overnight hours (00-07), and morning (08-11).
+    #    On active race days during 11:00-23:59 HKT, auto-upgrades to 11x60s 1-min burst.
+    - cron: '5 * * * *'
+    # B) Off-peak :33 redundant backup for critical opening & overnight/morning anchor windows:
+    #    UTC 16,22,23,0,1,3,4 = 00:33, 06:33, 07:33, 08:33, 09:33, 11:33, 12:33 HKT.
+    #    Avoids top-of-hour GitHub cron congestion/drops (prevents 12-29 overnight gap from ever recurring).
+    - cron: '33 16,22,23,0,1,3,4 * * *'
+    # C) Extra 15-min live-burst slots (every day 11:20-23:50 HKT):
+    #    Probes HKJC for today_hk; skips immediately on off-days / D-1 / after CLOSED,
+    #    runs 11x60s 1-min burst on ANY active race day (Day, Twilight, Night, Holiday).
+    - cron: '20,35,50 3-15 * * *'
+  workflow_dispatch:
+    inputs:
+      rounds:
+        description: 'Number of polling rounds (default 1)'
+        required: false
+        type: string
+        default: '1'
+      interval:
+        description: 'Seconds between rounds (default 60)'
+        required: false
+        type: string
+        default: '60'
+      force_upload:
+        description: 'Rebuild JSON and upload release archive even if no new rows'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hkjc-db-main-write
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RELEASE_TAG: wp-odds-archive
+      DB_PATH: /tmp/wp_trends.sqlite
+    steps:
+      - name: Checkout hkjc-racing-db
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Decide polling cadence (calendar-agnostic live probe for today_hk)
+        id: cadence
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          IN_ROUNDS: ${{ github.event.inputs.rounds }}
+          IN_INTERVAL: ${{ github.event.inputs.interval }}
+        run: |
+          python - <<'PY'
+          import datetime as dt, os, sys
+          sys.path.insert(0, "scripts")
+          import record_hkjc_odds as rec
+
+          event_name = os.environ.get("EVENT_NAME", "")
+          schedule = os.environ.get("SCHEDULE", "")
+          in_rounds = os.environ.get("IN_ROUNDS", "").strip()
+          in_interval = os.environ.get("IN_INTERVAL", "").strip() or "60"
+
+          def emit(mode, rounds, interval, dates=""):
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+                  f.write(f"mode={mode}\n")
+                  f.write(f"rounds={rounds}\n")
+                  f.write(f"interval={interval}\n")
+                  f.write(f"dates={dates}\n")
+              print(f"Cadence -> mode={mode} rounds={rounds} interval={interval}s dates={dates or 'default(today,+1,+2)'} schedule={schedule!r}")
+
+          if event_name == "workflow_dispatch" and in_rounds:
+              emit("manual", in_rounds, in_interval)
+              sys.exit(0)
+
+          now_hk = dt.datetime.now(rec.HK_TZ)
+          today_hk = now_hk.date().isoformat()
+          hk_hr = now_hk.hour
+          is_burst_slot = (schedule == "20,35,50 3-15 * * *")
+
+          today_active = False
+          active_venue = ""
+          if 11 <= hk_hr <= 23:
+              meetings = rec.discover_local_meetings([today_hk], ["ST", "HV"])
+              for m in meetings:
+                  st = str(m.get("status") or "").upper()
+                  if m["race_date"] == today_hk and st not in ("CLOSED", "ABANDONED", "CANCELLED"):
+                      today_active = True
+                      active_venue = m["venue"]
+                      break
+
+          if today_active and 11 <= hk_hr <= 23:
+              emit(f"live_1m_{active_venue}", 11, 60, today_hk)
+          elif is_burst_slot:
+              emit("skip", 0, 60)
+          else:
+              emit("hourly_check", 1, 60)
+          PY
+
+      - name: Restore existing W/P odds SQLite archive
+        if: steps.cadence.outputs.mode != 'skip'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            if gh release download "$RELEASE_TAG" --pattern "wp_trends.sqlite.gz" --dir /tmp/archive --clobber; then
+              gunzip -c /tmp/archive/wp_trends.sqlite.gz > "$DB_PATH"
+              echo "Restored existing $DB_PATH"
+            else
+              echo "Release exists without wp_trends.sqlite.gz — starting fresh DB"
+            fi
+          else
+            echo "Release $RELEASE_TAG not found yet — starting fresh DB"
+          fi
+
+      - name: Poll HKJC public WIN/PLACE odds
+        id: poll
+        if: steps.cadence.outputs.mode != 'skip'
+        env:
+          DATES_ARG: ${{ steps.cadence.outputs.dates }}
+        run: |
+          echo "Mode: ${{ steps.cadence.outputs.mode }} (rounds=${{ steps.cadence.outputs.rounds }}, interval=${{ steps.cadence.outputs.interval }}s, dates=${DATES_ARG:-default})"
+          EXTRA_ARGS=()
+          if [ -n "$DATES_ARG" ]; then
+            EXTRA_ARGS+=(--dates "$DATES_ARG")
+          fi
+          python scripts/record_hkjc_odds.py \
+            --db "$DB_PATH" \
+            --pools WIN,PLA \
+            --rounds "${{ steps.cadence.outputs.rounds }}" \
+            --interval "${{ steps.cadence.outputs.interval }}" \
+            "${EXTRA_ARGS[@]}" \
+            --stop-if-idle \
+            --json-summary
+
+      - name: Export compact JSON matrix and update wp-odds-archive release
+        if: steps.cadence.outputs.mode != 'skip' && (steps.poll.outputs.changed == 'true' || github.event.inputs.force_upload == 'true')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python scripts/export_wp_trends_json.py --db "$DB_PATH" --out-dir db/wp_trends
+          gzip -9 -c "$DB_PATH" > /tmp/wp_trends.sqlite.gz
+          NOTES="自動記錄自 HKJC 公開 GraphQL 即時賠率（WIN / PLA，不含任何個人投注資料或第三方網站）。累計賽日：${{ steps.poll.outputs.total_meetings }}｜累計快照：${{ steps.poll.outputs.total_snapshots }}。"
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" /tmp/wp_trends.sqlite.gz --clobber
+            gh release edit "$RELEASE_TAG" --title "HKJC 公開獨贏／位置走勢庫" --notes "$NOTES" --latest=false
+          else
+            gh release create "$RELEASE_TAG" /tmp/wp_trends.sqlite.gz \
+              --title "HKJC 公開獨贏／位置走勢庫" \
+              --notes "$NOTES" \
+              --latest=false
+          fi
+
+      - name: Commit updated db/wp_trends JSON for GitHub Pages
+        if: steps.cadence.outputs.mode != 'skip' && (steps.poll.outputs.changed == 'true' || github.event.inputs.force_upload == 'true')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+              echo "HEAD drifted from origin/main (attempt $attempt); resetting to origin/main and re-exporting db/wp_trends..."
+              git reset --hard origin/main
+              python scripts/export_wp_trends_json.py --db "$DB_PATH" --out-dir db/wp_trends
+            fi
+            git add db/wp_trends
+            if git diff --cached --quiet; then
+              echo "No JSON changes to commit."
+              exit 0
+            fi
+            git commit -m "Auto-update W/P odds trends (${{ steps.poll.outputs.meetings }}, +${{ steps.poll.outputs.odds_inserted }} rows)"
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push raced with origin/main (attempt $attempt); retrying..."
+            git reset --hard HEAD~1
+          done
+          echo "Failed to push db/wp_trends after 3 attempts."
+          exit 1
